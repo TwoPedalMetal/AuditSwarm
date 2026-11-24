@@ -1,0 +1,29 @@
+{
+  "name": "auditswarm-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AuditSwarm web app: browser-driven agent pipeline; every Claude call runs in a Netlify Function",
+  "scripts": {
+    "team": "node scripts/build-team.mjs",
+    "dev": "npm run team && vite",
+    "build": "npm run team && vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.7.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.0",
+    "gray-matter": "4.0.3",
+    "vite": "8.3.7"
+  }
+}

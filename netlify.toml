@@ -1,19 +1,33 @@
-# Static site: no build step. Only public/ is deployed, so repo files
-# like README.md and CLAUDE.md are never served.
+# Netlify builds the AuditSwarm web app in web/ with no extra settings in the UI.
+# Required environment variables (Site configuration > Environment variables, mark as secret):
+#   ANTHROPIC_API_KEY  - used only inside Netlify Functions, never sent to the browser
+#   APP_PASSWORD       - shared password for the app; functions refuse to run without it
+# Optional: MODEL_OPUS, MODEL_SONNET, EFFORT_OPUS, EFFORT_SONNET, EFFORT_BASELINE, BASELINE_SPEED (see README).
+
 [build]
-  publish = "public"
+  base = "web"                  # run the build inside web/ (the rest of the repo is still available)
+  command = "npm run build"     # reads ../.claude, ../knowledge, ../framework, ../samples, then builds React
+  publish = "dist"              # relative to base: web/dist
 
-# Uncomment if the site needs server-side code (e.g. to keep an API key
-# out of the browser). Each file in netlify/functions/ becomes a function.
-# [functions]
-#   directory = "netlify/functions"
+[build.environment]
+  NODE_VERSION = "22"
 
-# Security headers. CSP only allows this site's own files. If the site calls
-# external APIs, add each API host to connect-src, e.g.
-#   connect-src 'self' https://api.example.com
+[functions]
+  directory = "netlify/functions"   # relative to base: web/netlify/functions
+  node_bundler = "esbuild"
+
+# Security headers. The app only talks to its own origin (/api/*); the Claude API is
+# called from functions, so connect-src stays 'self'.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Never cache API responses at the edge.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
