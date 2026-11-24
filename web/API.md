@@ -69,7 +69,7 @@ answer `200` with an NDJSON stream (`application/x-ndjson`), one JSON object per
 
 ```
 {"type":"progress","output_tokens":812}            // about once a second while the model works
-{"type":"result","stage":"assess","agent":"identity-access-assessor","model":"claude-sonnet-5-5",
+{"type":"result","stage":"assess","agent":"identity-access-assessor","model":"claude-sonnet-5-5","effort":"low",
  "tier":"sonnet","fast":false,"usage":{...Usage},"data":{...}}
 {"type":"error","message":"...","status":429,"retryable":true,"retry_after":3}
 ```
@@ -85,7 +85,7 @@ retried the same way. Timeouts are not retried. Concurrency cap: 4 calls in flig
 | `/api/assess` | `{ domain, documents }` | `{ findings: Finding[] }` — server keeps exactly one finding per control in the domain; unknown ids dropped; absent ids added as `missing` with `server_filled: true` |
 | `/api/verify` | `{ domain, documents, claims: Claim[] }` | `{ verdicts: Verdict[] }` — server forces `final_status` to never be stronger than the claim |
 | `/api/consistency` | `{ documents, findings: Claim[] }` | `{ contradictions: Contradiction[] }` |
-| `/api/plan` | `{ findings: Finding[] (final statuses), contradictions }` | `{ fixes: Fix[] }` |
+| `/api/plan` | `{ findings: Finding[] (post-verify statuses), contradictions: [] }` (runs in parallel with consistency, so contradictions are empty; the report reconciles) | `{ fixes: Fix[] }` |
 | `/api/report` | `{ company, fictional, findings, contradictions, fixes, stats }` | `{ executive_summary, report_markdown }` |
 | `/api/baseline` | `{ documents }` | `{ findings: Finding[] (all 32 controls), contradictions: Contradiction[] }` |
 | `/api/score` | `{ sample_id, findings: [{control_id, status, evidence_quote, source_doc}], contradictions }` | plain JSON (no model call): `{ agreement: { matched, total, pct }, per_control: [{ control_id, expected, got, match }], flaws: [{ id, type, description, detected }] }` |
