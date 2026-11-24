@@ -3,7 +3,7 @@ import { ExternalLink } from "./ui.jsx";
 const GROUPS = [
   ["Framework", [
     ["https://www.cisecurity.org/controls/v8-1", "CIS Critical Security Controls v8.1", "The official safeguard wording. AuditSwarm stores only safeguard IDs and its own summaries."],
-    ["https://www.cisecurity.org/terms-and-conditions-table-of-contents", "CIS terms and license", "CIS Controls are licensed CC BY-NC-ND 4.0; read the terms before reusing them."],
+    ["https://cas.docs.cisecurity.org/en/latest/source/terms-of-use/", "CIS terms and license", "CIS Controls are licensed CC BY-NC-ND 4.0; read the terms before reusing them."],
     ["https://creativecommons.org/licenses/by-nc-nd/4.0/", "CC BY-NC-ND 4.0", "The Creative Commons license the CIS Controls are published under."],
   ]],
   ["Claude Code", [

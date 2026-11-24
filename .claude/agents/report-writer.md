@@ -39,7 +39,7 @@ Your name is **Quinn**.
 2. Executive summary.
 3. Results at a glance: counts by status and by domain.
 4. Priority fixes: the fixes in rank order (title, controls, why, owner role, timeframe, cost band).
-5. Contradictions between documents (both quotes, documents, severity).
+5. Contradictions between documents (both quotes, documents, severity). The gap planner may have run before contradictions were known: for any control that is not `met` in the final findings but is covered by no fix, add a short "Additional fix" entry (what to change, owner role) after the ranked fixes.
 6. Findings by domain: per safeguard, status, the quote and document, rationale, remediation; mark rejected citations and downgrades from the trail.
 7. How this audit was done and its limits: AI agents, code citation check, independent verifier, written policies only (no technical testing), CIS Controls v8.1 IG1 (link https://www.cisecurity.org/controls/v8-1), and that a qualified person must review it.
 
