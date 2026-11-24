@@ -141,3 +141,23 @@ test("dist/index.html is CSP-clean: no inline scripts, styles or event handlers"
   assert.ok(!/\sstyle\s*=/i.test(html), "style= attribute");
   assert.ok(!/\son[a-z]+\s*=/i.test(html), "inline on*= handler");
 });
+
+// The deployed site stays anonymous (CLAUDE.md): nothing served may name the repo owner.
+// The owner's handle comes from the git remote, so it isn't hard-coded here.
+test("served files contain no repo-owner handle or personal identifiers", (t) => {
+  if (!built) return t.skip("build failed");
+  let owner = "";
+  try {
+    const url = execFileSync("git", ["remote", "get-url", "origin"], { cwd: ROOT, encoding: "utf8" }).trim();
+    owner = (url.match(/github\.com[/:]([^/]+)\//i) || url.match(/\/git\/([^/]+)\//) || [])[1] || "";
+  } catch {
+    /* no git remote (e.g. a source tarball): only the generic checks below run */
+  }
+  const files = walk(DIST).filter((f) => /\.(js|mjs|css|html|json|txt|svg|md)$/.test(f));
+  for (const f of files) {
+    const text = fs.readFileSync(f, "utf8");
+    const rel = path.relative(ROOT, f);
+    if (owner) assert.ok(!text.toLowerCase().includes(owner.toLowerCase()), `${rel} contains the repo owner's handle`);
+    assert.ok(!/@gmail\.com|@outlook\.com|@yahoo\.com|@icloud\.com/i.test(text), `${rel} contains a personal email address`);
+  }
+});
