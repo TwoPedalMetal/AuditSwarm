@@ -1,0 +1,19 @@
+# Static site: no build step. Only public/ is deployed, so repo files
+# like README.md and CLAUDE.md are never served.
+[build]
+  publish = "public"
+
+# Uncomment if the site needs server-side code (e.g. to keep an API key
+# out of the browser). Each file in netlify/functions/ becomes a function.
+# [functions]
+#   directory = "netlify/functions"
+
+# Security headers. CSP only allows this site's own files. If the site calls
+# external APIs, add each API host to connect-src, e.g.
+#   connect-src 'self' https://api.example.com
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
