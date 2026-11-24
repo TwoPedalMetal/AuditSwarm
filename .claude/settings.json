@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/eval/**)",
+      "Read(./eval/**)"
+    ]
+  }
+}
