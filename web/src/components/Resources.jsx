@@ -19,8 +19,7 @@ const GROUPS = [
     ["https://docs.netlify.com/build/functions/overview/", "Functions overview", "Every Claude call runs in a function, so the API key never reaches the browser."],
     ["https://docs.netlify.com/build/functions/configuration/", "Functions configuration and limits", "Body size and execution-time limits that shape the input limits."],
   ]],
-  ["This project", [
-    ["https://github.com/TwoPedalMetal/AuditSwarm", "AuditSwarm source code", "The agents, skills, samples and this app (the repository may be private)."],
+  ["Built on", [
     ["https://github.com/fenago/Experts21", "Experts21 guide", "The multi-agent web app pattern this project builds on."],
   ]],
 ];
