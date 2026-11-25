@@ -101,7 +101,7 @@ domains, one assessor agent per domain.
    the JSON (what, who, how often) that a written policy can state. We left out safeguards
    that only make sense as technical configuration or log checks.
 4. **They fit the architecture.** Eight domains of 3–6 safeguards keep each assessor call
-   small enough for the 60-second function limit [35] and the concurrency cap of 4 (D-008).
+   small enough for the function time limit (documented as 60 s [35], ~30 s in practice; D-017) and the concurrency cap of 4 (D-008).
 
 ## Out of scope for v1
 

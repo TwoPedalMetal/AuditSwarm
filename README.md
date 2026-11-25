@@ -59,7 +59,7 @@ flowchart LR
 
 The browser drives the waves (at most 4 calls in flight, retry with backoff on 429/529). Each
 Netlify Function makes exactly one Claude call and streams the result back, so every call fits
-Netlify's 60-second limit. The API key lives only in the functions.
+the ~30-second limit Netlify enforced in practice (its docs say 60; see D-017). The API key lives only in the functions.
 
 Statuses (`docs/status-rubric.md`): **met**, **partial**, **missing**, **not_evidenced**. Statuses
 only get weaker after the assessor: a failed citation becomes `not_evidenced`, the verifier can
@@ -176,7 +176,9 @@ the [pricing page](https://platform.claude.com/docs/en/about-claude/pricing).
 
 - **Policy review only.** It checks what the documents say, not whether controls operate (no
   logs, screenshots, or interviews). Results are a draft for a human reviewer.
-- **The 60-second function limit shapes the design.** The baseline runs at low effort with fast
+- **The function time limit shapes the design.** Netlify documents 60 s, but a diagnostic
+  function on this account was cut off at 29 s, so every call is sized for ~30 s with a 25 s
+  deadline (`FUNCTION_DEADLINE_MS`). The baseline runs at low effort with fast
   mode by default so its single call can finish; that is a fairness caveat, adjustable with
   `EFFORT_BASELINE` and `BASELINE_SPEED`. Very large inputs may still time out. Input is capped at
   12 documents, 40k characters each, 150k in total.

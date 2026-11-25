@@ -3,7 +3,8 @@
 // Platform limits this file is designed around (Netlify synchronous functions):
 //   - execution limit: Netlify documents 60 s, but deployed streaming functions were cut off at
 //     ~30 s in practice -> every function makes exactly ONE Claude call, sized to finish well
-//     inside 30 s, with our own deadline (FUNCTION_DEADLINE_MS, default 27 s) so a slow call
+//     inside 30 s, with our own deadline (FUNCTION_DEADLINE_MS, default 25 s; a heartbeat test on a Deploy
+//     Preview was cut at 29 s) so a slow call
 //     ends with a clear error line instead of a silently dropped stream,
 //     the SDK times out at 55 s, a hard deadline aborts the stream at 55 s, and the SDK never
 //     retries (maxRetries: 0). The browser retries instead, with backoff.
@@ -55,7 +56,7 @@ const FALLBACKS_ON = process.env.DISABLE_FALLBACKS !== "1";
 export const MAX_TOKENS = { scope: 4000, assess: 6000, verify: 4000, consistency: 4000, plan: 4000, report: 3000, baseline: 16000 };
 export const MAX_BODY_BYTES = 1_500_000;
 // From function start; leaves time to send the error line before the platform cuts the stream.
-const DEADLINE_MS = Math.max(5_000, Number(process.env.FUNCTION_DEADLINE_MS) || 27_000);
+const DEADLINE_MS = Math.max(5_000, Number(process.env.FUNCTION_DEADLINE_MS) || 25_000);
 const SDK_TIMEOUT_MS = DEADLINE_MS;
 
 export function modelFor(agentName, stage) {
