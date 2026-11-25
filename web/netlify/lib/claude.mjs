@@ -115,8 +115,8 @@ export function json(status, body) {
 const sha256 = (s) => crypto.createHash("sha256").update(s, "utf8").digest();
 
 // Common checks for every endpoint: method, configuration (fail closed), password, size, JSON.
-// needsKey: false for endpoints that never call the model (score).
-export async function readRequest(req, { needsKey = true } = {}) {
+// needsKey: false for endpoints that never call the model (score, saved runs).
+export async function readRequest(req, { needsKey = true, maxBytes = MAX_BODY_BYTES } = {}) {
   if (req.method !== "POST") return { error: json(405, { error: "Use POST." }) };
   if (needsKey && !process.env.ANTHROPIC_API_KEY) {
     return { error: json(500, { error: "ANTHROPIC_API_KEY is not set. Add it in Netlify (Site configuration > Environment variables, marked secret), then redeploy." }) };
@@ -132,14 +132,14 @@ export async function readRequest(req, { needsKey = true } = {}) {
     return { error: json(401, { error: "Password required.", code: "password_required" }) };
   }
   const declared = Number(req.headers.get("content-length") || 0);
-  if (declared > MAX_BODY_BYTES) return { error: json(413, { error: "Request is too large." }) };
+  if (declared > maxBytes) return { error: json(413, { error: "Request is too large." }) };
   let text;
   try {
     text = await req.text();
   } catch {
     return { error: json(400, { error: "Could not read the request body." }) };
   }
-  if (Buffer.byteLength(text, "utf8") > MAX_BODY_BYTES) return { error: json(413, { error: "Request is too large." }) };
+  if (Buffer.byteLength(text, "utf8") > maxBytes) return { error: json(413, { error: "Request is too large." }) };
   try {
     const body = JSON.parse(text || "{}");
     if (!body || typeof body !== "object" || Array.isArray(body)) return { error: json(400, { error: "Request body must be a JSON object." }) };

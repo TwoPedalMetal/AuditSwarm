@@ -14,9 +14,13 @@ export default function Compare({ swarm, baseline, running, onRunBaseline }) {
         <h2 id="cmp-title">Compare</h2>
         <FictionalNotice sample={swarm.sample} />
         <p>The baseline hasn't run for this input yet. It is one Opus call on the same documents.</p>
-        <button type="button" className="btn primary" disabled={running} onClick={onRunBaseline}>
-          Run the baseline on the same documents
-        </button>
+        {onRunBaseline ? (
+          <button type="button" className="btn primary" disabled={running} onClick={onRunBaseline}>
+            Run the baseline on the same documents
+          </button>
+        ) : (
+          <p className="muted">The baseline wasn't run for this saved run. Running it needs the app password, and for uploaded policies the original documents.</p>
+        )}
       </section>
     );
   }

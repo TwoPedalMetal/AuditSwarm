@@ -3,12 +3,13 @@ import { LIMITS, cleanDocuments } from "../../shared/limits.mjs";
 import { SAMPLES, sampleName } from "../team.js";
 import { FictionalBadge } from "./ui.jsx";
 import { fmtInt } from "../format.js";
+import { RunList, FeaturedRuns, OpenByCode } from "./SavedRuns.jsx";
 
 let nextId = 1;
 const extOk = (name) => LIMITS.ALLOWED_EXTENSIONS.includes(name.slice(name.lastIndexOf(".")).toLowerCase());
 
 // input = { mode: "sample" | "custom", sampleId, docs: [{id, name, text}] }
-export default function InputScreen({ input, setInput, onRun, busy }) {
+export default function InputScreen({ input, setInput, onRun, busy, saveOwn, setSaveOwn, myRuns = [], onOpenRun, onForgetRun }) {
   const [pasteName, setPasteName] = useState("pasted-policy.md");
   const [pasteText, setPasteText] = useState("");
   const [fileErrors, setFileErrors] = useState([]);
@@ -153,7 +154,17 @@ export default function InputScreen({ input, setInput, onRun, busy }) {
             {check.error}
           </p>
         )}
-        <p className="note">Policy text is sent to the Claude API for this run only and is not stored by this app.</p>
+        <p className="note">
+          Policy text is sent to the Claude API for this run only; the documents themselves are never stored. Results (statuses, short evidence quotes,
+          the report) are saved for later review: always for sample companies, and for your own policies only if you tick the box below. Anyone
+          with a run's code can view it.
+        </p>
+        {input.mode !== "sample" && (
+          <label className="save-own">
+            <input type="checkbox" checked={saveOwn} onChange={(e) => setSaveOwn(e.target.checked)} /> Save this run's results so I can review them later
+            (stored unencrypted; don't use for real company policies)
+          </label>
+        )}
         <div className="row wrap">
           <button type="button" className="btn primary" disabled={!canRun} onClick={() => onRun(check.documents, false)}>
             Run the swarm audit
@@ -163,6 +174,17 @@ export default function InputScreen({ input, setInput, onRun, busy }) {
           </button>
         </div>
       </div>
+      <div className="panel saved-panel">
+        <h3>Your saved runs</h3>
+        <RunList
+          items={myRuns}
+          onOpen={onOpenRun}
+          onForget={onForgetRun}
+          empty="Runs you finish in this browser are listed here. Reopening one shows its results again without new API calls."
+        />
+        <OpenByCode onOpen={onOpenRun} />
+      </div>
+      <FeaturedRuns onOpen={onOpenRun} />
     </section>
   );
 }

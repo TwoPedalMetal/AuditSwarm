@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { postJson, setPassword, ApiError } from "../api.js";
+import { FeaturedRuns, OpenByCode } from "./SavedRuns.jsx";
 
-export default function Gate({ onUnlocked, reason }) {
+export default function Gate({ onUnlocked, reason, onOpenRun }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +45,12 @@ export default function Gate({ onUnlocked, reason }) {
         <p className="error" role="alert">
           {error}
         </p>
+      )}
+      {onOpenRun && (
+        <div className="gate-saved">
+          <FeaturedRuns onOpen={onOpenRun} intro="Finished runs you can review without the password. Opening one makes no API calls." />
+          <OpenByCode onOpen={onOpenRun} />
+        </div>
       )}
     </section>
   );

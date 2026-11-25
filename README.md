@@ -85,6 +85,21 @@ Whether this beats one strong chat is an empirical question. The **Compare** pag
 run: status agreement with the answer key, planted flaws caught, citations that would fail,
 cost, and time.
 
+## Saved runs and example runs
+
+Every finished run on a sample company is saved automatically under a retrieval code
+(`XXXX-XXXX-XXXX`). Reopening one shows its scorecard, gap report, comparison and exports again
+with **no new API calls**. This follows the pattern from simple-suno.
+- **Your saved runs** (Input screen) lists the runs this browser saved. Any code can be opened
+  from any device, or shared as a link: `https://<site>/?run=XXXX-XXXX-XXXX`.
+- **Example runs:** with the password, tick "Show as an example run for reviewers" on a run. It
+  is then listed on the landing page, where anyone can open it without the password. Viewing
+  costs nothing.
+- **Runs on uploaded policies** are saved only if you tick "Save this run's results". Saved runs
+  are stored unencrypted in Netlify Blobs and readable by anyone with the code, so don't use
+  this for real company policies. Document text itself is never stored, only results and short
+  evidence quotes (decision D-018).
+
 ## Run it in Claude Code
 
 ```bash
