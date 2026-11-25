@@ -1,7 +1,10 @@
 // Shared server-side code for the Netlify Functions. Never imported by the browser.
 //
 // Platform limits this file is designed around (Netlify synchronous functions):
-//   - 60 s execution limit, not configurable  -> every function makes exactly ONE Claude call,
+//   - execution limit: Netlify documents 60 s, but deployed streaming functions were cut off at
+//     ~30 s in practice -> every function makes exactly ONE Claude call, sized to finish well
+//     inside 30 s, with our own deadline (FUNCTION_DEADLINE_MS, default 27 s) so a slow call
+//     ends with a clear error line instead of a silently dropped stream,
 //     the SDK times out at 55 s, a hard deadline aborts the stream at 55 s, and the SDK never
 //     retries (maxRetries: 0). The browser retries instead, with backoff.
 //   - 6 MB buffered request/response, 20 MB streamed -> request bodies over 1.5 MB are refused
@@ -24,16 +27,21 @@ const MODEL_IDS = {
   sonnet: process.env.MODEL_SONNET || "claude-sonnet-5-5",
   haiku: process.env.MODEL_HAIKU || "claude-haiku-5-5",
 };
-// Effort sets thinking depth, and so latency. Each call must finish inside 60 s, so Opus runs
-// at medium (judgment work: verifier, planner) and Sonnet at low (assessors, scoping, report).
+// Effort sets thinking depth, and so latency. Each call must finish inside ~30 s, so the Opus
+// verifier runs at medium (small per-domain calls), the Opus gap planner at low (its output is
+// larger; first live run timed out at medium), and Sonnet at low (assessors, scoping, report).
 // On Opus/Sonnet 5.5 depth is controlled only through effort: no thinking/budget_tokens params.
 const EFFORT = {
   opus: process.env.EFFORT_OPUS || "medium",
   sonnet: process.env.EFFORT_SONNET || "low",
   haiku: process.env.EFFORT_HAIKU || "low",
 };
+// Per-stage overrides for stages whose output is large enough to approach the time limit.
+const STAGE_EFFORT = {
+  plan: process.env.EFFORT_PLAN || "low",
+};
 // The baseline does all 32 safeguards in one call (the biggest output of any stage), so it runs
-// at low effort and fast output speed by default to fit the 60 s limit. Fast mode is Opus-only
+// at low effort and fast output speed by default to fit the time limit. Fast mode is Opus-only
 // and bills at a premium (see shared/pricing.mjs); BASELINE_SPEED=standard turns it off.
 const BASELINE_EFFORT = process.env.EFFORT_BASELINE || "low";
 const BASELINE_SPEED = process.env.BASELINE_SPEED || "fast";
@@ -44,17 +52,18 @@ const SUPPORTS_FALLBACK = new Set(["opus", "sonnet"]);
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 const FALLBACKS_ON = process.env.DISABLE_FALLBACKS !== "1";
 
-export const MAX_TOKENS = { scope: 4000, assess: 6000, verify: 4000, consistency: 4000, plan: 6000, report: 8000, baseline: 16000 };
+export const MAX_TOKENS = { scope: 4000, assess: 6000, verify: 4000, consistency: 4000, plan: 4000, report: 3000, baseline: 16000 };
 export const MAX_BODY_BYTES = 1_500_000;
-const SDK_TIMEOUT_MS = 55_000;
-const DEADLINE_MS = 55_000; // from function start; leaves time to send the error line
+// From function start; leaves time to send the error line before the platform cuts the stream.
+const DEADLINE_MS = Math.max(5_000, Number(process.env.FUNCTION_DEADLINE_MS) || 27_000);
+const SDK_TIMEOUT_MS = DEADLINE_MS;
 
-export function modelFor(agentName) {
+export function modelFor(agentName, stage) {
   if (agentName === "baseline") {
     return { tier: "opus", id: MODEL_IDS.opus, effort: BASELINE_EFFORT, fast: BASELINE_SPEED === "fast" };
   }
   const tier = AGENTS[agentName]?.model || "sonnet";
-  return { tier, id: MODEL_IDS[tier] || tier, effort: EFFORT[tier] || "medium", fast: false };
+  return { tier, id: MODEL_IDS[tier] || tier, effort: STAGE_EFFORT[stage] || EFFORT[tier] || "medium", fast: false };
 }
 
 let client;
@@ -156,7 +165,7 @@ export function checkDocuments(documents) {
 export function errorInfo(err) {
   const out = (message, status, retryable, retry_after = null) => ({ message, status, retryable, retry_after });
   if (err instanceof Anthropic.APIUserAbortError) {
-    return out("The model did not finish inside the 60-second function limit. Try fewer or shorter documents.", 504, false);
+    return out(`The model did not finish inside the ${Math.round(DEADLINE_MS / 1000)}-second function limit. Try fewer or shorter documents.`, 504, false);
   }
   if (err instanceof Anthropic.APIConnectionTimeoutError) return out("The Anthropic API timed out.", 504, false);
   if (err instanceof Anthropic.APIConnectionError) return out("Could not reach the Anthropic API.", 502, true);
@@ -207,7 +216,7 @@ const usageOf = (u) => ({
 // normalize(data) post-processes the schema-checked answer before it is sent.
 export function runStage({ stage, agent, schema, task, documents = null, extra = "", normalize = (d) => d }) {
   const started = Date.now();
-  const m = modelFor(agent);
+  const m = modelFor(agent, stage);
   const content = [];
   if (documents?.length) content.push({ type: "text", text: documentsBlock(documents), cache_control: { type: "ephemeral" } });
   if (extra) content.push({ type: "text", text: extra });

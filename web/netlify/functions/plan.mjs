@@ -18,7 +18,9 @@ export default async (req) => {
   const extra = `<final_findings>\n${JSON.stringify(f.findings, null, 1)}\n</final_findings>\n\n<contradictions>\n${JSON.stringify(k.contradictions, null, 1)}\n</contradictions>`;
   const task = `## Web app: planning step
 
-These are the final, verified statuses; don't change them. Build a ranked remediation plan with your remediation-prioritization skill. Every safeguard that is not met (${notMet.join(", ") || "none"}) must appear in at least one fix's control_ids. Group related safeguards into one fix where one action solves them. Return [] if every safeguard is met.`;
+These are the final, verified statuses; don't change them. Build a ranked remediation plan with your remediation-prioritization skill. Every safeguard that is not met (${notMet.join(", ") || "none"}) must appear in at least one fix's control_ids. Group related safeguards into one fix where one action solves them. Return [] if every safeguard is met.
+
+Keep it short so the call finishes inside the app's time limit: at most 8 fixes; "why" 25 words or fewer; at most 3 steps per fix, each 15 words or fewer.`;
 
   return runStage({
     stage: "plan",
