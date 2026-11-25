@@ -27,8 +27,8 @@ export default function Gate({ onUnlocked, reason }) {
     <section className="gate panel" aria-labelledby="gate-title">
       <h2 id="gate-title">Enter the app password</h2>
       <p>
-        This app is password-protected because every run calls the Claude API. Enter the password set in Netlify
-        (<code>APP_PASSWORD</code>). It is kept in this browser tab only and is forgotten when you close it.
+        This app is password-protected because every run calls the paid Claude API. The password is kept in this
+        browser tab only and is forgotten when you close it.
       </p>
       {reason && <p className="error">{reason}</p>}
       <form onSubmit={submit} className="gate-form">
