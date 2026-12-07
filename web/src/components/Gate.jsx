@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { postJson, setPassword, ApiError } from "../api.js";
+import { FeaturedRuns, OpenByCode } from "./SavedRuns.jsx";
 
-export default function Gate({ onUnlocked, reason }) {
+export default function Gate({ onUnlocked, reason, onOpenRun }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,8 +28,8 @@ export default function Gate({ onUnlocked, reason }) {
     <section className="gate panel" aria-labelledby="gate-title">
       <h2 id="gate-title">Enter the app password</h2>
       <p>
-        This app is password-protected because every run calls the Claude API. Enter the password set in Netlify
-        (<code>APP_PASSWORD</code>). It is kept in this browser tab only and is forgotten when you close it.
+        This app is password-protected because every run calls the paid Claude API. The password is kept in this
+        browser tab only and is forgotten when you close it.
       </p>
       {reason && <p className="error">{reason}</p>}
       <form onSubmit={submit} className="gate-form">
@@ -44,6 +45,12 @@ export default function Gate({ onUnlocked, reason }) {
         <p className="error" role="alert">
           {error}
         </p>
+      )}
+      {onOpenRun && (
+        <div className="gate-saved">
+          <FeaturedRuns onOpen={onOpenRun} intro="Finished runs you can review without the password. Opening one makes no API calls." />
+          <OpenByCode onOpen={onOpenRun} />
+        </div>
       )}
     </section>
   );

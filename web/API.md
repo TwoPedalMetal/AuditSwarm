@@ -90,6 +90,20 @@ retried the same way. Timeouts are not retried. Concurrency cap: 4 calls in flig
 | `/api/baseline` | `{ documents }` | `{ findings: Finding[] (all 32 controls), contradictions: Contradiction[] }` |
 | `/api/score` | `{ sample_id, findings: [{control_id, status, evidence_quote, source_doc}], contradictions }` | plain JSON (no model call): `{ agreement: { matched, total, pct }, per_control: [{ control_id, expected, got, match }], flaws: [{ id, type, description, detected }] }` |
 
+## Saved runs (`/api/runs/*`, Netlify Blobs, no model calls)
+
+| Method + path | Auth | Body / query | Response |
+|---|---|---|---|
+| `GET /api/runs/get?code=XXXX-XXXX-XXXX` | none (the code is the capability) | — | `{ code, created_at, saved_at, summary, featured, run }` |
+| `GET /api/runs/featured` | none | — | `{ runs: [{ code, saved_at, summary }] }` |
+| `POST /api/runs/save` | password | `{ run, code?, token? }` (code + token update an existing run) | `{ code, token, saved_at, summary }` |
+| `POST /api/runs/feature` | password | `{ code, featured }` | `{ code, featured }` |
+| `POST /api/runs/delete` | password | `{ code }` | `{ deleted }` |
+
+`run` = `{ v, mode, sample, document_names, swarm, baseline, swarmSnap, baselineSnap }`, at most
+3 MB, never document text. Codes are 12 Crockford base32 characters (60 bits). The server stores
+only a SHA-256 hash of each run's write token. Storage rules: `web/netlify/lib/runs.mjs`.
+
 ## Pipeline (browser-driven, `web/src/pipeline.js`)
 
 1. **Scope** — `scoping-lead` maps documents to domains.

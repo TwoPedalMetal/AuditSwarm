@@ -88,6 +88,41 @@ function assessFindings(domain, docs) {
   });
 }
 
+// In-memory stand-in for /api/runs/* (Netlify Blobs): GET is public, writes need the password.
+const savedRuns = new Map();
+const featured = new Set();
+let nextRun = 0;
+function handleRuns(route, req, url, body, json) {
+  const action = url.pathname.split("/").pop();
+  if (req.method() === "GET") {
+    if (action === "featured") {
+      return json(200, { runs: [...featured].map((code) => ({ code, saved_at: savedRuns.get(code).saved_at, summary: savedRuns.get(code).summary })) });
+    }
+    const code = (url.searchParams.get("code") || "").replace(/-/g, "").toUpperCase();
+    const rec = savedRuns.get(code);
+    return rec ? json(200, { code, saved_at: rec.saved_at, summary: rec.summary, featured: featured.has(code), run: rec.run }) : json(404, { error: "No saved run with that code." });
+  }
+  if (req.headers()["x-app-password"] !== PASSWORD) return json(401, { error: "Password required.", code: "password_required" });
+  if (action === "save") {
+    state.saves = (state.saves || 0) + 1;
+    // A 600-character slice of any input document would mean full document text was stored.
+    const stored = JSON.stringify(body.run);
+    if ((state.lastDocs || []).some((d) => d.text.length > 900 && stored.includes(JSON.stringify(d.text.slice(200, 800)).slice(1, -1)))) state.docTextSaved = true;
+    let code = body.code;
+    if (code && savedRuns.get(code)?.token !== body.token) return json(403, { error: "Only the browser that saved this run can update it." });
+    code ||= `ABCDEFGH${String(nextRun++).padStart(4, "0")}`;
+    const token = savedRuns.get(code)?.token || `tok-${code}`;
+    const summary = { company: body.run.sample?.label || "Uploaded policy set", fictional: Boolean(body.run.sample?.fictional), swarm_agreement: 90, baseline_agreement: body.run.baseline ? 80 : null, cost_usd: 1.25, has_baseline: Boolean(body.run.baseline) };
+    savedRuns.set(code, { run: body.run, token, summary, saved_at: new Date().toISOString() });
+    return json(200, { code, token, saved_at: new Date().toISOString(), summary });
+  }
+  if (action === "feature") {
+    body.featured ? featured.add(body.code) : featured.delete(body.code);
+    return json(200, { code: body.code, featured: body.featured });
+  }
+  return json(404, { error: "Unknown endpoint." });
+}
+
 async function handleApi(route) {
   const req = route.request();
   const url = new URL(req.url());
@@ -95,6 +130,7 @@ async function handleApi(route) {
   const body = req.postDataJSON() || {};
   const ok = (text, ct = "application/x-ndjson") => route.fulfill({ status: 200, contentType: ct, body: text });
   const json = (status, obj) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(obj) });
+  if (name.startsWith("runs/")) return handleRuns(route, req, url, body, json);
   if (req.headers()["x-app-password"] !== PASSWORD) return json(401, { error: "Password required.", code: "password_required" });
   await sleep(250 + Math.random() * 500);
   const docs = body.documents || [];
@@ -102,6 +138,7 @@ async function handleApi(route) {
     case "auth":
       return json(200, { ok: true });
     case "scope":
+      state.lastDocs = docs;
       return ok(ndjson("scope", "scoping-lead", "sonnet", {
         documents: docs.map((d, i) => ({ name: d.name, summary: `Mock summary of ${d.name}`, domains: [DOMAINS[i % DOMAINS.length], ...(i === 0 ? ["identity-access"] : [])], control_ids: [] })),
         notes: "Mock scoping notes.",
@@ -263,7 +300,7 @@ async function main() {
     await unlock(page);
     await page.screenshot({ path: path.join(SHOTS, "01-input.png"), fullPage: true });
 
-    check("[desktop] privacy note shown", await page.getByText("Policy text is sent to the Claude API for this run only and is not stored by this app.").isVisible());
+    check("[desktop] privacy note shown", await page.getByText(/Policy text is sent to the Claude API for this run only; the documents themselves are never stored/).isVisible());
     check("[desktop] sample cards show Fictional company", (await page.locator(".sample-card .fictional").count()) >= 1);
 
     // Custom input: upload a file, reject a .pdf, counters update, then go back to the sample.
@@ -401,6 +438,52 @@ async function main() {
     const small = await m.locator("button:visible").evaluateAll((bs) => bs.filter((b) => b.getBoundingClientRect().height < 40).map((b) => b.textContent.trim()));
     check("[mobile] all visible buttons are at least 40 px tall", small.length === 0, small.join(", "));
     await finalChecks(m);
+
+    // ----- saved runs: auto-save, link, read-only view without the password, featured list -----
+    const sv = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+    const s1 = await preparePage(sv, "saved");
+    await unlock(s1);
+    state.failDomain = null;
+    await s1.getByRole("button", { name: "Run the swarm audit" }).click();
+    await waitForRunEnd(s1);
+    await s1.getByRole("button", { name: "View scorecard" }).click();
+    await s1.locator(".saved-banner code").waitFor();
+    const savedCode = await s1.locator(".saved-banner code").innerText();
+    check("[saved] finished sample run is saved automatically with a code", /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(savedCode), savedCode);
+    check("[saved] URL carries the run code", s1.url().includes(`?run=${savedCode}`), s1.url());
+    check("[saved] document text is not sent to storage", !state.docTextSaved);
+    await s1.getByLabel(/Show as an example run for/).check();
+    await s1.getByRole("button", { name: "5. Compare" }).click();
+    const savesBefore = state.saves;
+    await s1.getByRole("button", { name: "Run the baseline on the same documents" }).click();
+    await s1.getByText("Baseline: Done").waitFor({ timeout: 60_000 });
+    await s1.getByRole("button", { name: "5. Compare" }).click();
+    await s1.getByRole("heading", { name: "Swarm vs single-call baseline" }).waitFor({ timeout: 10_000 });
+    await s1.waitForFunction(() => document.querySelector(".saved-banner code"), null, { timeout: 10_000 });
+    await s1.waitForTimeout(500);
+    check("[saved] adding the baseline updates the same saved run", state.saves === savesBefore + 1 && savedRuns.get(savedCode.replace(/-/g, "")).summary.has_baseline);
+    await s1.getByRole("button", { name: "1. Input" }).click();
+    check("[saved] input screen lists the run under Your saved runs", await s1.locator(".saved-panel .run-item code", { hasText: savedCode }).first().isVisible());
+    await finalChecks(s1);
+
+    const viewer = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+    const v = await preparePage(viewer, "viewer");
+    await v.goto(`${BASE}/?run=${savedCode}`);
+    await v.getByRole("heading", { name: "Scorecard" }).waitFor();
+    check("[viewer] a run link opens the scorecard without the password", (await v.locator(".tile").count()) === 32);
+    check("[viewer] read-only note shown", await v.getByText("You're viewing a saved run (read-only)").isVisible());
+    check("[viewer] no feature toggle without the password", (await v.getByLabel(/Show as an example run for/).count()) === 0);
+    await v.getByRole("button", { name: "5. Compare" }).click();
+    check("[viewer] saved baseline comparison is viewable", await v.getByRole("heading", { name: "Swarm vs single-call baseline" }).isVisible());
+    await v.getByRole("button", { name: "1. Input" }).click();
+    await v.locator(".gate-saved .run-item").first().waitFor();
+    check("[viewer] gate lists the featured example run", await v.locator(".gate-saved .run-item code", { hasText: savedCode }).isVisible());
+    await v.getByLabel("Open a saved run").fill(savedCode.toLowerCase());
+    await v.locator(".gate-saved").getByRole("button", { name: "Open" }).last().click();
+    await v.getByRole("heading", { name: "Scorecard" }).waitFor();
+    check("[viewer] a typed code (lower case) opens the run", true);
+    await v.screenshot({ path: path.join(SHOTS, "13-saved-viewer.png"), fullPage: true });
+    await finalChecks(v);
 
     // ----- dark mode screenshot -----
     const dark = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, colorScheme: "dark" });

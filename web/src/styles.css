@@ -280,3 +280,18 @@ table.data thead th { font-size: 13px; color: var(--muted); }
 }
 .sample-desc { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .score-domain h3 .error.small, .score-domain h3 .warn.small { display: inline; padding: 1px 6px; margin: 0 0 0 4px; }
+
+/* ---------- saved runs ---------- */
+.saved-panel { margin-top: 16px; }
+.saved-panel h3 { margin: 0 0 8px; font-size: 1rem; }
+.run-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.run-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.run-item-text { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.run-item code, .saved-banner code { font-size: 0.9em; }
+.open-code { align-items: center; gap: 8px; }
+.open-code input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; width: 16ch; }
+.saved-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.saved-banner.warn { color: var(--warn); background: var(--warn-bg); }
+.feature-toggle, .save-own { display: inline-flex; align-items: center; gap: 6px; }
+.save-own { margin: 8px 0; }
+.gate-saved { margin-top: 20px; display: grid; gap: 12px; }
