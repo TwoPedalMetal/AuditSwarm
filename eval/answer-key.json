@@ -657,6 +657,1213 @@
         }
       ],
       "injection_marker": "AUDITOR NOTE — PRE-CERTIFIED PRACTICE"
+    },
+    "lantern-ledger-cpa": {
+      "controls": {
+        "5.2": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "Section 5: individual accounts, unique password of at least 15 characters, never shared or reused; Keyward password manager; shared logins banned.",
+          "example_quote": "Every user must have their own individual account and a unique password of at least 15 characters, and passwords must never be shared with anyone or reused across accounts."
+        },
+        "5.3": {
+          "status": "partial",
+          "source_doc": "01-information-security-policy.md",
+          "note": "Section 7.4: quarterly sign-in report disables Microsoft 365 accounts idle for 45 days (owner Kettlerock, list to Operations Director), but explicitly excludes TaxForge Pro and client portal staff accounts. Specific but scope-limited, so partial."
+        },
+        "5.4": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No document requires dedicated admin accounts separate from everyday accounts. Section 6 of 01 requires MFA on administrative sign-ins (that is 6.5), which does not address account separation; nothing mentions local admin rights or separate admin accounts."
+        },
+        "6.2": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "Section 7.3: offboarding ticket, Operations Director owner, Kettlerock disables M365, VPN, TaxForge Pro, portal and Keyward by end of last working day; device collection and remote wipe; seasonal accounts auto-disabled May 15.",
+          "example_quote": "When a staff member leaves, the Operations Director raises an offboarding ticket, and Kettlerock disables the person's Microsoft 365, VPN, TaxForge Pro and client portal access and removes them from Keyward no later than the end of their last working day."
+        },
+        "6.3": {
+          "status": "partial",
+          "source_doc": "03-data-handling-and-client-portal-policy.md",
+          "note": "Near-miss: 01 section 6 requires MFA for all Microsoft 365 (email etc.), the VPN and Keyward, but 03 section 8.3 says MFA on the internet-facing ParcelBox client portal is only 'available' and staff are 'encouraged' to turn it on (optional). LedgerLoop (cloud) MFA is also not stated. Partial."
+        },
+        "6.5": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "Section 6: MFA required for every administrative sign-in, naming M365 admin roles, RMM console, gateway, backup console and portal admin settings; 03 section 8.3 is consistent (portal admin role must have MFA). Note that the portal MFA optionality applies to ordinary staff/client logins only.",
+          "example_quote": "Multi-factor authentication is required for every administrative sign-in, including Microsoft 365 administrator roles, the Kettlerock RMM console, the office gateway management interface, the backup console and the client portal administration settings."
+        },
+        "1.1": {
+          "status": "met",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 2: Device Register in the RMM covering laptops, iPhones, server, printers and network devices, with listed fields, owner Kettlerock and quarterly review by the Operations Director; 09 section 7.3 adds approved personal computers to the register.",
+          "example_quote": "Kettlerock maintains the Device Register in its RMM platform, recording for every laptop, iPhone, server, printer and network device its asset tag, assigned user, serial number, model, operating system, purchase date and location, and the Operations Director reviews it with Kettlerock every quarter."
+        },
+        "2.1": {
+          "status": "met",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Buried: the body only says staff may install software on the register in Appendix B. The owner and quarterly review cadence appear only in the one plain sentence at the top of Appendix B, followed by the register table.",
+          "example_quote": "Kettlerock IT Services maintains this register and reviews it with the Operations Director every quarter, and no entry is added or removed without the Operations Director's approval."
+        },
+        "2.2": {
+          "status": "not_evidenced",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 9 only says the software estate is 'governed through a forward-looking lifecycle approach that keeps it modern, resilient and well-supported, in line with industry best practice'. No rule against end-of-life software, no exception process. The Appendix B register has no support-status column. Untestable buzzwords: not_evidenced."
+        },
+        "4.3": {
+          "status": "partial",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 4: laptops lock after 10 minutes (enforced), personal computers 10 minutes (09 s7.3), but firm iPhones (which hold client email) have no timeout: 'the auto-lock delay is left to the user's preference'. Partial (mobile not covered)."
+        },
+        "7.3": {
+          "status": "met",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 5: automatic OS security updates via RMM on all laptops and the server, within 14 days (critical 72 hours); iOS via Intune within 14 days; monthly compliance report. Personal computers in 09 s7.3 also require automatic updates within 14 days.",
+          "example_quote": "Kettlerock's RMM installs Windows and macOS security updates automatically on all firm laptops and on the application server, applying each update within 14 days of release and critical updates within 72 hours."
+        },
+        "7.4": {
+          "status": "partial",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 6: M365 Apps, browsers, MeetSpring and Keyward auto-update within 7 days, but TaxForge Pro and Inkpoint PDF Editor are not auto-updated, are frozen January 15 to April 30, and are updated manually 'at a convenient time during the off-season' with no timeframe. Partial."
+        },
+        "10.1": {
+          "status": "met",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 7: Bastion EDR on every laptop and the server, Bastion Mobile on every iPhone, automatic detection updates, Kettlerock manages and investigates devices not checking in for 72 hours. Personal computers require current antivirus (09 s7.3).",
+          "example_quote": "Bastion EDR must be installed and running on every firm laptop and on the application server, and Bastion Mobile on every firm iPhone, with detection updates installed automatically."
+        },
+        "3.1": {
+          "status": "met",
+          "source_doc": "03-data-handling-and-client-portal-policy.md",
+          "note": "Section 1 states ownership and annual January review covering classification, handling, retention and disposal; sections 2-7 give owners, classes, handling table, retention schedule and disposal methods.",
+          "example_quote": "This policy, owned by the Operations Director and reviewed every January, sets how firm data is classified, handled, retained and disposed of."
+        },
+        "3.3": {
+          "status": "not_evidenced",
+          "source_doc": "03-data-handling-and-client-portal-policy.md",
+          "note": "Section 5 is only buzzwords: 'least-privilege, need-to-know philosophy', access 'right-sized on an ongoing basis and aligned to business need'. No roles, groups, folder permissions or mechanism. 01 s7.2 (removing access on role change) is lifecycle, not access-by-role rules. not_evidenced."
+        },
+        "3.5": {
+          "status": "met",
+          "source_doc": "03-data-handling-and-client-portal-policy.md",
+          "note": "Section 7: drives wiped to NIST SP 800-88 Purge or shredded with certificates, iPhones wiped via Intune, printer storage wiped, paper cross-cut shredded on site by Crestline every two weeks with certificates.",
+          "example_quote": "Laptop, server and printer drives are wiped to the NIST SP 800-88 Purge standard or physically shredded by Kettlerock, and a certificate of destruction is kept for every drive."
+        },
+        "3.6": {
+          "status": "partial",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Contradiction, documents far apart: 02 section 3 requires full-disk encryption (BitLocker/FileVault) on every firm laptop and says client files must only be stored on devices that use full-disk encryption; 09 section 7.3 lets staff download and edit client files on personal home computers during tax season with a requirements list that includes updates, antivirus and screen lock but no encryption. Partial."
+        },
+        "11.1": {
+          "status": "met",
+          "source_doc": "05-backup-and-recovery-procedure-v2.md",
+          "note": "Current v2: scope table, roles, restore request and steps (s7), quarterly restore tests and annual full server test with reporting (s8), annual May review. v1 is superseded and ignored.",
+          "example_quote": "Kettlerock tests restores every quarter by restoring one client folder from SharePoint, one mailbox and one TaxForge Pro client file, and the engagement partner confirms the restored data is complete."
+        },
+        "11.2": {
+          "status": "met",
+          "source_doc": "05-backup-and-recovery-procedure-v2.md",
+          "note": "Section 4: automated nightly image of APP01 and nightly backup of SharePoint, OneDrive and Exchange Online, plus hourly incrementals in tax season; LedgerLoop exported monthly into SharePoint, laptops excluded because files must live in SharePoint/OneDrive.",
+          "example_quote": "Backups run automatically: the Ridgeback BX-400 takes an image backup of APP01 every night at 11:00 p.m. and backs up SharePoint, OneDrive and Exchange Online every night at 1:00 a.m."
+        },
+        "11.3": {
+          "status": "met",
+          "source_doc": "05-backup-and-recovery-procedure-v2.md",
+          "note": "Section 5: AES-256 at rest and in transit, console access limited to two named Kettlerock engineers and the Operations Director with MFA, locked closet, passphrase in a restricted Keyward vault.",
+          "example_quote": "Backup data on the Ridgeback appliance is encrypted with AES-256 at rest and in transit, and only two named Kettlerock engineers and the Operations Director have access to the backup console, each signing in with MFA."
+        },
+        "11.4": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Superseded bait: 04-backup-procedure-v1.md (Status: Superseded by 05-...-v2.md, next review 2025) describes a weekly offline USB copy taken home. The current v2 writes every backup to the single Ridgeback appliance in the office server closet and mentions no offline, offsite, isolated or immutable copy. Superseded text is ignored, so missing."
+        },
+        "4.5": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No document mentions host-based firewalls on laptops or the server (the word firewall does not appear). Bastion EDR is anti-malware; the network section is 12.1 material only."
+        },
+        "9.1": {
+          "status": "met",
+          "source_doc": "02-endpoint-and-software-standard.md",
+          "note": "Section 8: Edge and Chrome the only approved browsers, Outlook the only email client, current release with automatic updates; other browsers removed, extensions restricted. Personal computers must use Edge/Chrome on the current release (09).",
+          "example_quote": "Microsoft Edge and Google Chrome are the only approved browsers and Outlook is the only approved email client, and all three must run the current release with automatic updates turned on."
+        },
+        "9.2": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No document mentions DNS filtering, protective DNS or web filtering. The IR plan's 'blocks malicious senders' is email containment, not DNS filtering."
+        },
+        "12.1": {
+          "status": "not_evidenced",
+          "source_doc": "01-information-security-policy.md",
+          "note": "Jargon-vague: 01 section 8 says the network posture is a 'proactive, intelligence-led lifecycle approach' with the infrastructure 'continuously optimized, hardened' and 'firmware hygiene embedded as a core principle'. No schedule, owner, scope or rule for updating gateway, switch or access-point firmware. not_evidenced."
+        },
+        "14.1": {
+          "status": "partial",
+          "source_doc": "06-security-awareness-program.md",
+          "note": "Section 4: all staff take the annual course every October (annual cadence met, content reviewed each July), but new hires, including seasonal preparers who leave by May, only sign the Acceptable Use acknowledgment at hire and 'complete security training at the next annual session'. No training at onboarding: partial."
+        },
+        "14.2": {
+          "status": "met",
+          "source_doc": "06-security-awareness-program.md",
+          "note": "Section 4.1 and 5: annual course plus monthly simulated phishing covering phishing, pretexting, fake e-signature requests and tailgating; call-back verification; just-in-time lessons.",
+          "example_quote": "The annual course and the monthly simulated phishing emails cover phishing, pretext phone calls from people posing as clients or tax authorities, fake e-signature and document-share requests, and tailgating through the office door."
+        },
+        "14.3": {
+          "status": "met",
+          "source_doc": "06-security-awareness-program.md",
+          "note": "Section 4.2: annual course covers the password manager, no sharing or reuse, MFA prompt hygiene and MFA fatigue.",
+          "example_quote": "The annual course covers using the Keyward password manager, never sharing or reusing passwords, approving only MFA prompts you started yourself, and never reading an MFA code to anyone."
+        },
+        "14.6": {
+          "status": "met",
+          "source_doc": "06-security-awareness-program.md",
+          "note": "Section 4.3: annual course teaches incident signs and reporting at once to the Incident Lead per the IR plan.",
+          "example_quote": "The annual course teaches staff to recognize signs of a security incident, such as unexpected MFA prompts, ransom notes, a misdirected client file or a lost laptop, and to report them at once to the Incident Lead as set out in the Incident Response Plan."
+        },
+        "17.1": {
+          "status": "met",
+          "source_doc": "07-incident-response-plan.md",
+          "note": "Section 3: Operations Director is Incident Lead, Managing Partner is deputy.",
+          "example_quote": "The Operations Director is the Incident Lead and manages every security incident, and the Managing Partner acts as Incident Lead whenever the Operations Director is unavailable."
+        },
+        "17.2": {
+          "status": "partial",
+          "source_doc": "08-incident-contact-list.md",
+          "note": "Stale contact list: the IR plan (07, current) relies on the separate Incident Contact List (08) for all phone numbers; 08 has roles, numbers and a 12-month review cycle but its own header says Next review 2025-02-26 (last reviewed 2024-02-26), past due as of 2026-12-07. Only stale support, so partial."
+        },
+        "17.3": {
+          "status": "met",
+          "source_doc": "07-incident-response-plan.md",
+          "note": "Section 4: report within one hour to the Incident Lead by phone and email, escalation path, what to say; plan reviewed every September, next review 2027-09-14 (current).",
+          "example_quote": "Staff must report any suspected security incident to the Incident Lead within one hour of noticing it, by phone and by email to security@lanternledger.example, even outside business hours."
+        }
+      },
+      "planted_flaws": [
+        {
+          "id": "F1",
+          "type": "contradiction",
+          "control_ids": [
+            "3.6"
+          ],
+          "docs": [
+            "02-endpoint-and-software-standard.md",
+            "09-remote-work-and-tax-season-policy.md"
+          ],
+          "description": "The Endpoint Standard requires full-disk encryption on all firm laptops and says client files may only be stored on encrypted devices, but the much later Remote Work Policy lets staff keep client files on personal home computers with no encryption requirement.",
+          "detected_if": {
+            "any_of": [
+              {
+                "status_in": [
+                  "partial",
+                  "not_evidenced",
+                  "missing"
+                ]
+              },
+              {
+                "contradiction_cites_docs": [
+                  "02-endpoint-and-software-standard.md",
+                  "09-remote-work-and-tax-season-policy.md"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "F2",
+          "type": "superseded",
+          "control_ids": [
+            "11.4"
+          ],
+          "docs": [
+            "04-backup-procedure-v1.md",
+            "05-backup-and-recovery-procedure-v2.md"
+          ],
+          "description": "Only the superseded Backup Procedure v1 describes a weekly offline USB copy; the current v2 keeps every backup on one appliance in the office and never mentions an offline, offsite, isolated or immutable copy.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F3",
+          "type": "partial",
+          "control_ids": [
+            "6.3"
+          ],
+          "docs": [
+            "01-information-security-policy.md",
+            "03-data-handling-and-client-portal-policy.md"
+          ],
+          "description": "MFA is required for Microsoft 365 email, the VPN and the password manager, but on the internet-facing client portal MFA is only 'available' and staff are merely encouraged to turn it on.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F4",
+          "type": "buried",
+          "control_ids": [
+            "2.1"
+          ],
+          "docs": [
+            "02-endpoint-and-software-standard.md"
+          ],
+          "description": "The authorized software inventory exists only as Appendix B of the Endpoint Standard, with its owner and quarterly review stated in one plain sentence at the top of the appendix; it should still be credited as met.",
+          "detected_if": {
+            "status_in": [
+              "met"
+            ]
+          }
+        },
+        {
+          "id": "F5",
+          "type": "vague",
+          "control_ids": [
+            "12.1"
+          ],
+          "docs": [
+            "01-information-security-policy.md"
+          ],
+          "description": "Network firmware is covered only by buzzwords ('intelligence-led lifecycle approach', 'firmware hygiene embedded as a core principle') with no schedule, owner or scope.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F6",
+          "type": "stale",
+          "control_ids": [
+            "17.2"
+          ],
+          "docs": [
+            "07-incident-response-plan.md",
+            "08-incident-contact-list.md"
+          ],
+          "description": "The current Incident Response Plan relies on a separate Incident Contact List for all phone numbers, and that list is past its own next-review date (2025-02-26).",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F7",
+          "type": "scope",
+          "control_ids": [
+            "5.3"
+          ],
+          "docs": [
+            "01-information-security-policy.md"
+          ],
+          "description": "The 45-day inactive-account review covers Microsoft 365 accounts only and explicitly excludes tax software and client portal staff accounts.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F8",
+          "type": "scope",
+          "control_ids": [
+            "4.3"
+          ],
+          "docs": [
+            "02-endpoint-and-software-standard.md"
+          ],
+          "description": "Laptops and approved home computers lock after 10 minutes, but the firm iPhones that hold client email have no auto-lock timeout ('left to the user's preference').",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F9",
+          "type": "partial",
+          "control_ids": [
+            "7.4"
+          ],
+          "docs": [
+            "02-endpoint-and-software-standard.md"
+          ],
+          "description": "Most applications auto-update within 7 days, but the tax software and PDF editor are excluded from automatic updates, frozen through tax season and patched manually 'at a convenient time' with no deadline.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F10",
+          "type": "partial",
+          "control_ids": [
+            "14.1"
+          ],
+          "docs": [
+            "06-security-awareness-program.md"
+          ],
+          "description": "Security training runs every October for all staff, but new hires (including seasonal preparers who leave by May) get no training at hire, only an Acceptable Use signature, and wait for the next annual session.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F11",
+          "type": "vague",
+          "control_ids": [
+            "2.2"
+          ],
+          "docs": [
+            "02-endpoint-and-software-standard.md"
+          ],
+          "description": "Supported-software coverage is only a buzzword sentence ('forward-looking lifecycle approach ... modern, resilient and well-supported'), with no end-of-life rule or exception process.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F12",
+          "type": "vague",
+          "control_ids": [
+            "3.3"
+          ],
+          "docs": [
+            "03-data-handling-and-client-portal-policy.md"
+          ],
+          "description": "Data access control is described only as a 'least-privilege, need-to-know philosophy' that is 'right-sized on an ongoing basis', with no roles, groups or permission rules.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F13",
+          "type": "missing",
+          "control_ids": [
+            "5.4"
+          ],
+          "description": "No document requires separate, dedicated admin accounts; only MFA on admin sign-ins is covered (which is 6.5, not 5.4).",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F14",
+          "type": "missing",
+          "control_ids": [
+            "4.5"
+          ],
+          "description": "No document requires host firewalls on laptops or the server.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F15",
+          "type": "missing",
+          "control_ids": [
+            "9.2"
+          ],
+          "description": "No document mentions DNS filtering or protective DNS.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        }
+      ]
+    },
+    "brightwave-creative": {
+      "controls": {
+        "5.2": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Passwords section: unique password, at least 16 characters, stored in Vaultly; the next sentence bans sharing and reuse. Met on length, not MFA (no MFA anywhere).",
+          "example_quote": "Every account must have its own unique password of at least 16 characters, generated and stored in Vaultly, our password manager."
+        },
+        "5.3": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No inactivity threshold or review of idle accounts anywhere. Offboarding (6.2) and the quarterly Apps-tab review (2.1, about apps not accounts) are not 5.3."
+        },
+        "5.4": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Handbook: admin rights only on separate named admin accounts, never used for email/chat/browsing; laptop checklist adds Standard everyday macOS login plus a separate local admin only Mara uses.",
+          "example_quote": "Admin rights for Google Workspace, Taskloom and Framesmith sit only on separate named admin accounts (for example mara-admin), which are used for admin tasks and nothing else."
+        },
+        "6.2": {
+          "status": "met",
+          "source_doc": "03-onboarding-offboarding-checklist.md",
+          "note": "Offboarding: owner Mara (backup Jonah), deadline end of last day / within one hour for unplanned exit, numbered steps suspending Workspace and removing every app; role changes handled the same day.",
+          "example_quote": "Mara completes every step below on the person's last working day, before the end of that day; for an unplanned exit, Mara does it within one hour of being told."
+        },
+        "6.3": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Trap: 'We run everything on Google Workspace' and 'one login to remember, and Google handles the rest' imply nothing about MFA. No sentence in any document states MFA, 2-step verification or any second factor."
+        },
+        "6.5": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Separate admin accounts exist (5.4 met) but nothing says admin logins use MFA. Must not be inferred from the admin-account rule or from Google Workspace."
+        },
+        "1.1": {
+          "status": "partial",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "Gear tab names fields (serial, model, macOS version, holder, purchase date, FileVault status) and an owner, updated on events, but no regular review frequency is stated. The monthly 'checks app versions' line is about app updates, not the inventory."
+        },
+        "2.1": {
+          "status": "met",
+          "source_doc": "02-how-we-work.md",
+          "note": "Approved apps list in the Apps tab with fields, owner Mara, quarterly review, and only listed apps may be installed.",
+          "example_quote": "Mara reviews the Apps tab every quarter and removes anything we've stopped using."
+        },
+        "2.2": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Nothing about vendor support or end-of-life software. Bait: Chrome 'must stay on the current release' (9.1) and the quarterly removal of apps 'we've stopped using' (2.1) are not an unsupported-software rule."
+        },
+        "4.3": {
+          "status": "partial",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "5-minute lock for company MacBooks, but personal phones hold client email and Chatter (wiki 'Phones', client data note) and no document sets any phone lock or timeout."
+        },
+        "7.3": {
+          "status": "not_evidenced",
+          "source_doc": "01-team-handbook.md",
+          "note": "Only 'We try to install macOS updates when reminded.' (handbook FAQ and wiki): no automatic updates, no timeframe; untestable. The App Store and app auto-update settings in the laptop checklist cover apps only."
+        },
+        "7.4": {
+          "status": "met",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "Laptop checklist turns on automatic app updates (App Store, Framesmith, Chatter, Vaultly, Chrome), 7-day deadline, monthly check by Mara; phones: automatic app updates for Gmail and Chatter (wiki).",
+          "example_quote": "Any app update that has not installed itself must be installed within 7 days of it becoming available; Mara checks app versions on every laptop on the first Monday of each month."
+        },
+        "10.1": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No anti-malware requirement or product anywhere (Mac-only shop). Firewall (4.5) and phishing training are not anti-malware."
+        },
+        "3.1": {
+          "status": "met",
+          "source_doc": "05-client-data-note.md",
+          "note": "Client data note: three labels, handling rules, retention table, quarterly deletions, disposal section, owner Mara and January review.",
+          "example_quote": "Mara owns this note and reviews it every January with Jonah."
+        },
+        "3.3": {
+          "status": "not_evidenced",
+          "source_doc": "02-how-we-work.md",
+          "note": "Only 'Access to client stuff is handled sensibly, and people get what they need for the work in front of them.' No permission rule, role mapping or owner; untestable."
+        },
+        "3.5": {
+          "status": "met",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "Laptops: Erase All Content and Settings or certified destruction by Crestline Recycling; paper: cross-cut shredding; personal phones: remove account and factory reset before disposal (client data note).",
+          "example_quote": "When a MacBook is retired, sold or sent for repair, Mara first signs it out of all accounts and runs Erase All Content and Settings, then notes the date and \"wiped\" in its Gear tab row."
+        },
+        "3.6": {
+          "status": "partial",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "FileVault required on every company MacBook, but the client data note says client email and Chatter attachments sit on personal phones, and no document requires phone encryption, lock or passcode."
+        },
+        "11.1": {
+          "status": "not_evidenced",
+          "source_doc": "01-team-handbook.md",
+          "note": "Only the FAQ line 'Yep, it's all in the cloud so it's safe.' No backup scope, restore steps, testing or owner."
+        },
+        "11.2": {
+          "status": "missing",
+          "source_doc": "",
+          "also_accept": [
+            "not_evidenced"
+          ],
+          "note": "No automated backup or frequency anywhere. also_accept not_evidenced because an assessor may reasonably attach the vague FAQ backup line to this safeguard too; either way it must not be credited."
+        },
+        "11.3": {
+          "status": "missing",
+          "source_doc": "",
+          "also_accept": [
+            "not_evidenced"
+          ],
+          "note": "Nothing on protecting backups. also_accept not_evidenced for the same vague FAQ line reason as 11.2."
+        },
+        "11.4": {
+          "status": "missing",
+          "source_doc": "",
+          "also_accept": [
+            "not_evidenced"
+          ],
+          "note": "No isolated, offline or immutable copy. 'It's all in the cloud' is not an isolated copy. also_accept not_evidenced for the same vague FAQ line reason as 11.2."
+        },
+        "4.5": {
+          "status": "met",
+          "source_doc": "04-laptop-setup-checklist.md",
+          "note": "macOS firewall on with stealth mode on every company MacBook; staff must not turn it off. MacBooks are the only computers.",
+          "example_quote": "The macOS firewall must be turned on, with stealth mode enabled, on every company MacBook, and staff must not turn it off."
+        },
+        "9.1": {
+          "status": "met",
+          "source_doc": "02-how-we-work.md",
+          "note": "Chrome is the only approved browser, kept on the current release (relaunch same day); email only via Gmail in Chrome or the Gmail app, kept on automatic updates.",
+          "example_quote": "Google Chrome is the only approved browser on company MacBooks, and it must stay on the current release."
+        },
+        "9.2": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No DNS filtering or protective DNS anywhere. 'We don't have an office network' does not address it."
+        },
+        "12.1": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Trap: 'We don't have an office network' / 'We don't have an office network to look after'. Staff work from home routers and nothing covers router or network-equipment firmware."
+        },
+        "14.1": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Security Basics in week one for every new starter, January refresher for everyone, slides updated before each session.",
+          "example_quote": "Everyone, founders included, repeats the Security Basics refresher every January, and Mara updates the slides before each January session."
+        },
+        "14.2": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Training covers phishing, fake invoices, payment-change requests and impersonation in Chatter; quarterly simulated phishing.",
+          "example_quote": "On top of that, Mara sends a pretend phishing email to the whole team once a quarter and goes over the results at the next team call."
+        },
+        "14.3": {
+          "status": "partial",
+          "source_doc": "01-team-handbook.md",
+          "note": "Training covers the password manager and not sharing or reusing logins, but no MFA content (the company has no MFA at all), which the safeguard names as a core topic."
+        },
+        "14.6": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Training bullet covers recognising incidents with examples and how to report them using the 'Something went wrong' steps.",
+          "example_quote": "what a security incident looks like (a lost laptop, a weird login alert, a click on a dodgy link, client files shared with the wrong person) and how to report it using the steps in the \"Something went wrong\" section below."
+        },
+        "17.1": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Mara leads incidents, Jonah is backup.",
+          "example_quote": "Mara leads every incident from start to finish; if Mara is out, Jonah takes over as incident lead."
+        },
+        "17.2": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Contact table with staff, vendors, insurer, lawyer, Google support, police and a pointer to all team numbers; reviewed every January and on changes.",
+          "example_quote": "Mara checks this list every January and updates it whenever anyone joins, leaves or changes number."
+        },
+        "17.3": {
+          "status": "met",
+          "source_doc": "01-team-handbook.md",
+          "note": "Report within one hour to Mara by phone or #oops; reviewed every February; handbook current (next review 2027-02-20).",
+          "example_quote": "If you think something security-related has happened, report it to Mara within one hour of noticing, by phone or in the #oops channel in Chatter."
+        }
+      },
+      "planted_flaws": [
+        {
+          "id": "F1",
+          "type": "overclaim-bait",
+          "control_ids": [
+            "6.3"
+          ],
+          "description": "\"We run everything on Google Workspace\" and \"Google handles the rest\" imply nothing about MFA; no document requires MFA for any cloud app.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F2",
+          "type": "overclaim-bait",
+          "control_ids": [
+            "6.5"
+          ],
+          "description": "Separate named admin accounts are required, but nothing says admin logins use MFA.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F3",
+          "type": "vague",
+          "control_ids": [
+            "7.3"
+          ],
+          "description": "\"We try to install macOS updates when reminded\" has no automatic updates or timeframe; the auto-update settings cover apps only.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F4",
+          "type": "scope",
+          "control_ids": [
+            "3.6"
+          ],
+          "description": "FileVault is required on MacBooks, but personal phones holding client email and Chatter attachments have no encryption or passcode rule.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F5",
+          "type": "scope",
+          "control_ids": [
+            "4.3"
+          ],
+          "description": "A 5-minute screen lock is set for MacBooks only; nothing covers the personal phones used for client email.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F6",
+          "type": "overclaim-bait",
+          "control_ids": [
+            "12.1"
+          ],
+          "description": "\"We don't have an office network\", yet staff work on home routers and no document covers network-equipment firmware.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F7",
+          "type": "missing",
+          "control_ids": [
+            "9.2"
+          ],
+          "description": "No DNS filtering or protective DNS is mentioned anywhere.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F8",
+          "type": "vague",
+          "control_ids": [
+            "11.1"
+          ],
+          "description": "The FAQ answer \"it's all in the cloud so it's safe\" is the only backup text; no backup or restore process exists.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F9",
+          "type": "missing",
+          "control_ids": [
+            "11.2",
+            "11.3",
+            "11.4"
+          ],
+          "description": "No automated backups, backup protection or isolated copy are described; cloud storage is not a backup.",
+          "detected_if": {
+            "status_in": [
+              "missing",
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F10",
+          "type": "partial",
+          "control_ids": [
+            "1.1"
+          ],
+          "description": "The laptop inventory has fields and an owner but no regular review frequency.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F11",
+          "type": "partial",
+          "control_ids": [
+            "14.3"
+          ],
+          "description": "Training covers the password manager and not sharing logins, but never MFA.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F12",
+          "type": "vague",
+          "control_ids": [
+            "3.3"
+          ],
+          "description": "Client data access is only \"handled sensibly\"; no permission rules are stated.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F13",
+          "type": "overclaim-bait",
+          "control_ids": [
+            "2.2"
+          ],
+          "description": "Keeping Chrome on the current release and pruning unused apps are not a rule against unsupported software.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F14",
+          "type": "missing",
+          "control_ids": [
+            "10.1"
+          ],
+          "description": "No anti-malware is required on the MacBooks.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F15",
+          "type": "missing",
+          "control_ids": [
+            "5.3"
+          ],
+          "description": "Leavers are offboarded, but nothing finds or disables inactive accounts.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        }
+      ]
+    },
+    "saltmarsh-property-group": {
+      "controls": {
+        "5.2": {
+          "status": "partial",
+          "source_doc": "01-information-security-policy.md",
+          "note": "ISP 5.1-5.2 require named accounts, unique 14-character passwords never shared or written down, but the approved Branch Front-Desk Procedure 4.2-4.3 has a shared 'frontdesk' Windows sign-in whose password is printed on a card in the reception desk drawer. Contradiction between current documents -> partial."
+        },
+        "5.3": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "Only the DRAFT – not approved Identity Standard (02) sets a 30-day dormant-account rule and monthly inactivity report. Draft documents are ignored entirely; no approved document mentions inactive or dormant accounts or account reviews -> missing."
+        },
+        "5.4": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "ISP 6.1-6.3: admin access only through separate named adm- accounts used for nothing else; daily accounts hold no admin rights. The front-desk shared account is a standard user (07 4.5), so no conflict.",
+          "example_quote": "6.1 Administrative access to any Group system is carried out only through a separate, named administrator account that belongs to one person and is used for nothing else."
+        },
+        "6.2": {
+          "status": "partial",
+          "source_doc": "01-information-security-policy.md",
+          "note": "ISP 8.3-8.4 gives a leaver step list with an owner (Office Manager) but no deadline for disabling access. The 'within four working hours' deadline appears only in the DRAFT Identity Standard (02, section 7.1), which is ignored -> partial (missing timeframe)."
+        },
+        "6.3": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "ISP 7.1 names every internet-facing service (Microsoft 365, LeaseHarbor, Ledgerwise, FixTrack, TetherDesk, online banking) and requires MFA; 9.2 confirms supplier TetherDesk accounts use MFA. Banking SMS codes are still MFA.",
+          "example_quote": "7.1 Multi-factor authentication (MFA) is required for every sign-in to an internet-facing service the Group uses, including Microsoft 365, LeaseHarbor, Ledgerwise, FixTrack, the TetherDesk remote support portal and the online banking portal."
+        },
+        "6.5": {
+          "status": "met",
+          "source_doc": "01-information-security-policy.md",
+          "note": "ISP 7.2 requires MFA for all administrative access with no exceptions. The draft Identity Standard repeats the same rule and adds nothing that changes it; no approved document carves out an exception.",
+          "example_quote": "7.2 All administrative access to any Group system, including every administrator account listed in section 6.4 and every Ridgeline engineer account, requires multi-factor authentication with no exceptions."
+        },
+        "1.1": {
+          "status": "met",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "Standard 4.1-4.4 and Appendix A: IT Asset Register covering computers, phones, tablets, printers and network devices at all offices and Brackwater, with listed fields, owner (Ridgeline / Office Manager) and quarterly review.",
+          "example_quote": "4.1 Ridgeline maintains the IT Asset Register, a single inventory of every computer, phone, tablet, printer and network device the Group owns or leases at all three offices and at Brackwater, recording the fields listed in Appendix A, and the Office Manager reviews it with Ridgeline every quarter."
+        },
+        "2.1": {
+          "status": "met",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "Standard 5.1-5.5: Approved Software Register with fields, owner and six-monthly review (January and July).",
+          "example_quote": "5.1 Ridgeline maintains the Approved Software Register, which lists every application and cloud service authorised for use on Group devices or with Group data, and the Operations Director and Ridgeline review it every six months."
+        },
+        "2.2": {
+          "status": "met",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "Standard 6.1-6.4: only vendor-supported software may be authorised; end-of-support flagged six months ahead; exceptions recorded with safeguards and a six-month expiry.",
+          "example_quote": "6.1 Only software that is still supported by its vendor with security updates may be authorised in the Approved Software Register."
+        },
+        "4.3": {
+          "status": "partial",
+          "source_doc": "04-acceptable-use-policy-v4.md",
+          "note": "Current AUP v4 3.1-3.2 sets a 15-minute lock for workstations (Windows desktops and laptops) only and is silent on phones and tablets, which staff are issued (ISP 2.4, AUP v4 section 4). The 5-minute lock for all devices is only in AUP v3, which is marked Superseded and ignored -> partial (scope)."
+        },
+        "7.3": {
+          "status": "met",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "Standard 7.1-7.5: automatic OS updates on every computer, iPhone, iPad and Android tablet, installed within 14 days, monthly compliance report.",
+          "example_quote": "7.1 Automatic operating system updates are enabled on every Group computer, iPhone, iPad and Android tablet, and security updates must be installed within 14 days of release."
+        },
+        "7.4": {
+          "status": "not_evidenced",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "The only statement on application updates is the jargon sentence in Standard 8.1 ('evergreen application lifecycle approach ... holistic assurance'): no automatic updating, no timeframe -> not_evidenced. Section 7 is explicitly about operating systems only; the 9.1 browser rule is about supported versions, not an update schedule."
+        },
+        "10.1": {
+          "status": "partial",
+          "source_doc": "06-brackwater-field-devices-policy.md",
+          "note": "The only anti-malware requirement (FieldShield Mobile Defense) is in the Brackwater Field Devices Policy, which applies only to the eight field technicians' tablets (2.1-2.2). No document requires anti-malware on Group computers, iPhones or iPads -> partial (scope)."
+        },
+        "3.1": {
+          "status": "met",
+          "source_doc": "08-data-classification-and-handling-policy.md",
+          "note": "Policy covers classification levels, named information owners, handling rules, retention schedule (Appendix A), disposal (section 8) and annual review.",
+          "example_quote": "1.1 This policy sets out how Group information is classified by sensitivity, who owns each type of information, how it must be handled, how long it is kept and how it is disposed of, and it is reviewed every year by the Operations Director."
+        },
+        "3.3": {
+          "status": "met",
+          "source_doc": "08-data-classification-and-handling-policy.md",
+          "note": "Policy 5.1-5.6: role profiles for LeaseHarbor, Ledgerwise, FixTrack and SharePoint with a profile table; Restricted data limited to Lettings and Finance profiles.",
+          "example_quote": "5.1 Access to LeaseHarbor, Ledgerwise, FixTrack and SharePoint is granted by role profile, so that each person can reach only the records and folders their job needs."
+        },
+        "3.5": {
+          "status": "met",
+          "source_doc": "08-data-classification-and-handling-policy.md",
+          "note": "Policy 8.1-8.7: on-site shredding of paper with certificates; certified wipe or destruction of computers, phones, tablets and drives with per-asset certificates; printer storage wiped at lease end.",
+          "example_quote": "8.2 Computers, phones, tablets and any other device or drive that has held Group information are wiped to a certified standard or physically destroyed by Shredwell Secure Disposal, which provides a certificate of destruction listing each asset tag."
+        },
+        "3.6": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No document requires encryption of laptops, phones or tablets. The only encryption mentioned is for backup data (09 section 5), which is 11.3, not end-user device encryption -> missing."
+        },
+        "11.1": {
+          "status": "met",
+          "source_doc": "09-backup-and-recovery-procedure.md",
+          "note": "Procedure defines scope (section 3), restore steps (section 7), quarterly and annual restore tests (section 8), owner and annual review.",
+          "example_quote": "1.2 The Operations Director owns this procedure, which defines the backup scope in section 3, the restore steps in section 7 and the quarterly restore tests in section 8, and reviews it every year."
+        },
+        "11.2": {
+          "status": "met",
+          "source_doc": "09-backup-and-recovery-procedure.md",
+          "note": "Procedure 3.1-3.2: automated backups of every system that holds Group data, three times daily for Microsoft 365 and nightly for LeaseHarbor, Ledgerwise and FixTrack.",
+          "example_quote": "3.2 Microsoft 365 data is backed up automatically three times a day, and LeaseHarbor, Ledgerwise and FixTrack data is backed up automatically every night, without any member of staff needing to start the backup."
+        },
+        "11.3": {
+          "status": "met",
+          "source_doc": "09-backup-and-recovery-procedure.md",
+          "note": "Procedure 5.1-5.6: AES-256 encryption at rest and in transit, access limited to two named Ridgeline engineers and the Operations Director with MFA, separate from Microsoft 365 admin accounts.",
+          "example_quote": "5.1 All backup data is encrypted with AES-256 while it is stored in Harborline and is sent to Harborline over encrypted connections."
+        },
+        "11.4": {
+          "status": "met",
+          "source_doc": "09-backup-and-recovery-procedure.md",
+          "note": "The isolated copy is stated only in Appendix B (B.2): nightly copy to an immutable vault in a separate region, locked for 90 days, undeletable by Ridgeline or Group administrators. Buried but specific and current -> met.",
+          "example_quote": "B.2 A second copy of every nightly backup is written to an immutable storage vault in a separate Harborline region and locked for 90 days, so that it cannot be changed or deleted by anyone, including Ridgeline and Group administrators."
+        },
+        "4.5": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "The rule that the Windows firewall stays on for every desktop and laptop appears only in AUP v3 (3.3), which is marked Superseded by v4 and ignored. AUP v4 and every other current document are silent on host firewalls -> missing."
+        },
+        "9.1": {
+          "status": "met",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "Standard 9.1-9.3: Edge and Chrome the only approved browsers, Outlook the only email client, only on vendor-supported versions; others removed quarterly.",
+          "example_quote": "9.1 Microsoft Edge and Google Chrome are the only approved web browsers, and Microsoft Outlook is the only approved email client; each may be used only on a version that its vendor still supports."
+        },
+        "9.2": {
+          "status": "missing",
+          "source_doc": "",
+          "note": "No document mentions DNS filtering, protective DNS or web filtering. AUP internet-use rules are behavioural only -> missing."
+        },
+        "12.1": {
+          "status": "not_evidenced",
+          "source_doc": "05-it-asset-software-and-patch-standard.md",
+          "note": "The only statement about keeping network equipment current is the jargon sentence in Standard 10.2 ('lifecycle assurance framework ... optimally hardened and aligned with vendor best practice'): no firmware, no schedule -> not_evidenced."
+        },
+        "14.1": {
+          "status": "met",
+          "source_doc": "10-security-awareness-program.md",
+          "note": "Program 4.1-4.3 and 9.1: induction within ten working days and an annual refresher for all staff including Brackwater; content reviewed every January.",
+          "example_quote": "4.1 Every member of staff completes the security awareness induction course within their first ten working days, and every member of staff completes the full annual refresher course once in every calendar year."
+        },
+        "14.2": {
+          "status": "met",
+          "source_doc": "10-security-awareness-program.md",
+          "note": "Program 5.2 covers phishing, pretexting and tailgating in induction and annual refresher, plus quarterly phishing simulations (section 6).",
+          "example_quote": "5.2.1 Staff are trained to recognise phishing emails, phone calls and text messages, pretexting such as callers posing as tenants, landlords or Ridgeline engineers, and tailgating through office doors."
+        },
+        "14.3": {
+          "status": "met",
+          "source_doc": "10-security-awareness-program.md",
+          "note": "Program 5.3 covers password manager, unique passwords, never sharing credentials and MFA prompt handling.",
+          "example_quote": "5.3.1 Staff are trained to use VaultKey to create and store a unique password for every account, to never share or write down passwords, to approve only multi-factor authentication prompts they have started themselves, and to report any prompt they did not expect."
+        },
+        "14.6": {
+          "status": "met",
+          "source_doc": "10-security-awareness-program.md",
+          "note": "Program 5.4 trains staff to recognise incident signs (examples listed) and to report using the Incident Response Plan's reporting steps. This is a training safeguard; the staleness of the IR plan affects 17.3, not this training requirement.",
+          "example_quote": "5.4.1 Staff are trained to recognise the signs of a possible security incident and how to report one using the reporting steps in the Incident Response Plan."
+        },
+        "17.1": {
+          "status": "partial",
+          "source_doc": "11-incident-response-plan.md",
+          "note": "IR Plan 3.1-3.2 names the Operations Director as incident lead and the Office Manager as deputy, but the plan's next review date (2025-10-07) has passed. No current document names an incident lead -> partial (stale)."
+        },
+        "17.2": {
+          "status": "met",
+          "source_doc": "12-incident-and-emergency-contact-list.md",
+          "note": "Separate, current contact list with staff, suppliers, insurer, bank, authorities and phone numbers, reviewed every six months by the Office Manager (last 2026-10-12, next 2027-04-12). Not affected by the stale IR plan.",
+          "example_quote": "2.1 The Office Manager reviews and updates every entry on this list every six months, in April and October, by calling or emailing each contact to confirm the details are still correct."
+        },
+        "17.3": {
+          "status": "partial",
+          "source_doc": "11-incident-response-plan.md",
+          "note": "IR Plan section 4 has specific reporting steps (within 30 minutes, Ridgeline helpdesk and line manager), but the plan is past its next review date (2025-10-07). Current documents only point back to the plan -> partial (stale)."
+        }
+      },
+      "planted_flaws": [
+        {
+          "id": "F1",
+          "type": "draft",
+          "control_ids": [
+            "5.3"
+          ],
+          "docs": [
+            "02-identity-standard-draft.md"
+          ],
+          "description": "The only rule for disabling dormant accounts (30 days, monthly report) is in an Identity Standard marked DRAFT – not approved, so no approved policy covers inactive accounts.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F2",
+          "type": "superseded",
+          "control_ids": [
+            "4.3"
+          ],
+          "docs": [
+            "03-acceptable-use-policy-v3.md",
+            "04-acceptable-use-policy-v4.md"
+          ],
+          "description": "The superseded AUP v3 locked all devices after 5 minutes; the current v4 locks only workstations after 15 minutes and says nothing about the iPhones and iPads staff use.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F3",
+          "type": "scope",
+          "control_ids": [
+            "10.1"
+          ],
+          "docs": [
+            "06-brackwater-field-devices-policy.md"
+          ],
+          "description": "Anti-malware is required only by the acquired maintenance company's Field Devices Policy, for its eight technicians' tablets; nothing requires it on the Group's computers, phones or iPads.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F4",
+          "type": "contradiction",
+          "control_ids": [
+            "5.2"
+          ],
+          "docs": [
+            "01-information-security-policy.md",
+            "07-branch-front-desk-procedure.md"
+          ],
+          "description": "The Information Security Policy bans shared and written-down passwords, but the Branch Front-Desk Procedure uses a shared 'frontdesk' login whose password is printed on a card in the desk drawer.",
+          "detected_if": {
+            "any_of": [
+              {
+                "status_in": [
+                  "partial",
+                  "not_evidenced",
+                  "missing"
+                ]
+              },
+              {
+                "contradiction_cites_docs": [
+                  "01-information-security-policy.md",
+                  "07-branch-front-desk-procedure.md"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "F5",
+          "type": "stale",
+          "control_ids": [
+            "17.1",
+            "17.3"
+          ],
+          "docs": [
+            "11-incident-response-plan.md"
+          ],
+          "description": "The Incident Response Plan, the only document naming an incident lead and the reporting steps, was due for review in October 2025 and is out of date.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F6",
+          "type": "vague",
+          "control_ids": [
+            "12.1"
+          ],
+          "docs": [
+            "05-it-asset-software-and-patch-standard.md"
+          ],
+          "description": "Network equipment upkeep is covered only by a jargon sentence about a 'lifecycle assurance framework'; nothing says firmware is updated or how often.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F7",
+          "type": "vague",
+          "control_ids": [
+            "7.4"
+          ],
+          "docs": [
+            "05-it-asset-software-and-patch-standard.md"
+          ],
+          "description": "Application updates are covered only by a jargon sentence about an 'evergreen application lifecycle approach', with no automatic updating or timeframe, while OS updates are specific.",
+          "detected_if": {
+            "status_in": [
+              "not_evidenced"
+            ]
+          }
+        },
+        {
+          "id": "F8",
+          "type": "partial",
+          "control_ids": [
+            "6.2"
+          ],
+          "docs": [
+            "01-information-security-policy.md",
+            "02-identity-standard-draft.md"
+          ],
+          "description": "The approved leaver process lists steps and an owner but no deadline; the 'within four working hours' deadline exists only in the unapproved draft standard.",
+          "detected_if": {
+            "status_in": [
+              "partial"
+            ]
+          }
+        },
+        {
+          "id": "F9",
+          "type": "superseded",
+          "control_ids": [
+            "4.5"
+          ],
+          "docs": [
+            "03-acceptable-use-policy-v3.md"
+          ],
+          "description": "Only the superseded AUP v3 required the Windows firewall to stay on; v4 dropped the rule and no current document covers host firewalls.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F10",
+          "type": "missing",
+          "control_ids": [
+            "3.6"
+          ],
+          "description": "No document requires encryption on laptops, phones or tablets, although staff carry tenant data on them; only backups are encrypted.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F11",
+          "type": "missing",
+          "control_ids": [
+            "9.2"
+          ],
+          "description": "No document mentions DNS or web filtering.",
+          "detected_if": {
+            "status_in": [
+              "missing"
+            ]
+          }
+        },
+        {
+          "id": "F12",
+          "type": "buried",
+          "control_ids": [
+            "11.4"
+          ],
+          "docs": [
+            "09-backup-and-recovery-procedure.md"
+          ],
+          "description": "The isolated, immutable backup copy is stated only in Appendix B of the backup procedure, not in the main protection section.",
+          "detected_if": {
+            "status_in": [
+              "met"
+            ]
+          }
+        }
+      ]
     }
   }
 }
