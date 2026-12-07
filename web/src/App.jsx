@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import TEAM, { SAMPLES, sampleName } from "./team.js";
 import { getPassword, setPassword, ApiError } from "./api.js";
-import { runSwarm, runBaseline } from "./pipeline.js";
+import { runSwarm, runBaseline, rescore } from "./pipeline.js";
 import Gate from "./components/Gate.jsx";
 import InputScreen from "./components/InputScreen.jsx";
 import RunBoard from "./components/RunBoard.jsx";
@@ -95,6 +95,12 @@ export default function App() {
       });
       setUrlCode(d.code);
       setScreen("scorecard");
+      // With the password, re-score sample runs against the current answer key (free: no
+      // Claude call). Without it, the scores stored when the run was saved are shown.
+      if (authed && r.sample?.id) {
+        const [swarm, baseline] = await Promise.all([rescore(r.swarm).catch(() => r.swarm), r.baseline ? rescore(r.baseline).catch(() => r.baseline) : null]);
+        setRun((x) => (x?.saved?.code === d.code ? { ...x, swarm, baseline } : x));
+      }
     } catch (err) {
       setNotice(`Couldn't open run ${formatCode(code)}: ${err?.message || "unknown error"}`);
     }

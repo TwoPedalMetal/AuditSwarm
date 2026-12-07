@@ -63,7 +63,7 @@ the ~30-second limit Netlify enforced in practice (its docs say 60; see D-017). 
 
 Statuses (`docs/status-rubric.md`): **met**, **partial**, **missing**, **not_evidenced**. Statuses
 only get weaker after the assessor: a failed citation becomes `not_evidenced`, the verifier can
-only uphold or downgrade, and a `met` control caught in a contradiction becomes `partial`. Code
+only uphold or downgrade, and a `met` control whose own evidence is contradicted by another passage becomes `partial`. Code
 builds the scorecard from final statuses, so the report writer can't change one.
 
 ## Why multiple agents

@@ -10,7 +10,7 @@
 //   string is coerced to a string before the UI renders it (as text).
 import { streamStage, postJson, ApiError, runBackgroundJob } from "./api.js";
 import { createPool, withRetry, abortError } from "./pool.js";
-import { applyCitationCheck } from "../shared/citations.mjs";
+import { applyCitationCheck, normalize } from "../shared/citations.mjs";
 import { estimateCost } from "../shared/pricing.mjs";
 
 export const STATUSES = ["met", "partial", "not_evidenced", "missing"];
@@ -97,6 +97,7 @@ async function callAgent(tracker, key, { stage, path, body, agent, domain = "", 
     rec.fast = Boolean(result.fast);
     rec.effort = str(result.effort, 20);
     rec.usage = cleanUsage(result.usage);
+    if (result.server_attempts > 1) rec.retries = Math.max(rec.retries, result.server_attempts - 1);
     rec.output_tokens = rec.usage.output || rec.output_tokens;
     tracker.emit("call", { key });
     return result.data && typeof result.data === "object" ? result.data : {};
@@ -179,7 +180,19 @@ export function countStatuses(findings) {
   return out;
 }
 
-// A met control named in a high/medium contradiction becomes partial. Returns how many changed.
+// A met control becomes partial when a high/medium contradiction undercuts ITS OWN evidence:
+// the control must be named in the contradiction and its evidence quote must be one of the two
+// contradicting quotes (normalized; either may contain the other). Naming alone isn't enough:
+// in the first live run the consistency checker tagged a neighbouring control (6.3 beside 6.5,
+// 11.1 beside 11.2) whose evidence was a different, uncontradicted sentence (decision D-020).
+// Returns how many changed.
+const MIN_OVERLAP = 15;
+function quoteOverlaps(evidence, quote) {
+  const e = normalize(evidence);
+  const q = normalize(quote);
+  if (e.length < MIN_OVERLAP || q.length < MIN_OVERLAP) return false;
+  return e.includes(q) || q.includes(e);
+}
 export function applyContradictions(findings, contradictions) {
   let applied = 0;
   const byId = new Map(findings.map((f) => [f.control_id, f]));
@@ -187,11 +200,11 @@ export function applyContradictions(findings, contradictions) {
     if (c.severity !== "high" && c.severity !== "medium") continue;
     for (const id of c.control_ids) {
       const f = byId.get(id);
-      if (f && f.status === "met") {
-        f.changes.push({ step: "contradiction", from: "met", to: "partial", reason: `${c.severity} contradiction between ${c.doc_a || "?"} and ${c.doc_b || "?"}: ${c.explanation}` });
-        f.status = "partial";
-        applied++;
-      }
+      if (!f || f.status !== "met") continue;
+      if (!quoteOverlaps(f.evidence_quote, c.quote_a) && !quoteOverlaps(f.evidence_quote, c.quote_b)) continue;
+      f.changes.push({ step: "contradiction", from: "met", to: "partial", reason: `${c.severity} contradiction between ${c.doc_a || "?"} and ${c.doc_b || "?"}: ${c.explanation}` });
+      f.status = "partial";
+      applied++;
     }
   }
   return applied;
@@ -234,6 +247,14 @@ export function summarize(state, extras = {}) {
   };
 }
 
+// Re-scores a saved run against the current answer key (no Claude call). Used when a saved run
+// is opened, so runs saved before an answer-key correction show current numbers.
+export async function rescore(result, signal) {
+  if (!result?.sample?.id || !Array.isArray(result.findings)) return result;
+  const score = await scoreRun(result.sample, result.findings, result.contradictions || [], signal);
+  return score && !score.error ? { ...result, score: { ...score, rescored: true } } : result;
+}
+
 async function scoreRun(sample, findings, contradictions, signal) {
   if (!sample?.id) return null;
   try {
@@ -258,7 +279,7 @@ function cleanScore(res) {
   return {
     agreement: { matched: Number(a.matched) || 0, total: Number(a.total) || 0, pct: Number(a.pct) || 0 },
     per_control: (Array.isArray(res?.per_control) ? res.per_control : []).map((p) => ({
-      control_id: str(p?.control_id, 20), expected: str(p?.expected, 20), got: str(p?.got, 20), match: Boolean(p?.match),
+      control_id: str(p?.control_id, 20), expected: str(p?.expected, 20), also_accept: strList(p?.also_accept).slice(0, 3), got: str(p?.got, 20), match: Boolean(p?.match),
     })),
     flaws: (Array.isArray(res?.flaws) ? res.flaws : []).map((f) => ({
       id: str(f?.id, 80), type: str(f?.type, 80), description: str(f?.description, 1000), detected: Boolean(f?.detected),

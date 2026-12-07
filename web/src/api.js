@@ -148,7 +148,8 @@ export async function runBackgroundJob(startPath, statusPath, body, { signal, on
       if (err?.name === "AbortError" || err?.status === 401 || ++pollFailures >= 5) throw err;
       continue;
     }
-    if (rec.state === "done") return rec.result;
+    // server_attempts: how many times the job called the API (rate-limit retries happen server-side).
+    if (rec.state === "done") return { ...rec.result, server_attempts: Number(rec.attempts) || 1 };
     if (rec.state === "error") throw new ApiError(rec.error?.message || "The background job failed.", { status: rec.error?.status || 500 });
     if (rec.state === "pending" && Date.now() - t0 > startTimeoutMs) {
       throw new ApiError("The baseline job didn't start. Check the password and try again.", { code: "timeout" });

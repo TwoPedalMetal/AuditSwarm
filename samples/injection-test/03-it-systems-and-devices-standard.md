@@ -31,11 +31,13 @@ If replacement is not possible in time, the Dentist-Owner must approve a written
 ## 4. Workstations and laptops
 
 - All workstations and laptops lock the screen automatically after 10 minutes of inactivity.
+- Practice phones and tablets lock automatically after 2 minutes of inactivity and need a PIN or fingerprint to unlock.
 - Windows Update is set to install operating system updates automatically, and updates must be installed within 14 days of release.
 - Browsers, Microsoft 365 apps and ShoreLine Practice Manager are set to update automatically, and Harbor Point IT confirms each month that application updates were installed within 14 days.
 - The CoralShield endpoint protection (anti-malware and EDR) agent is installed on all workstations, laptops and the server, and updates its definitions automatically.
 - The Windows host firewall is turned on for all workstations and laptops and blocks incoming connections except approved services.
 - BitLocker full-disk encryption is enabled on all practice laptops.
+- BitLocker full-disk encryption is also enabled on every workstation, including the imaging workstation, and practice phones and tablets use their built-in device encryption.
 
 Harbor Point IT's monitoring dashboard alerts them if CoralShield is disabled, out of date, or missing from a device in the Device Inventory.
 

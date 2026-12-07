@@ -25,15 +25,23 @@ test("normalizeFindings keeps one finding per control and fills gaps as missing"
   assert.ok(out.find((f) => f.control_id === "5.2").server_filled);
 });
 
-test("only high/medium contradictions turn met into partial", () => {
-  const findings = [{ control_id: "6.2", status: "met", changes: [] }, { control_id: "6.3", status: "met", changes: [] }];
+test("contradictions downgrade only met controls whose own evidence is contradicted", () => {
+  const A = "Multi-factor authentication is required on all accounts, including administrator accounts.";
+  const B = "This login does not use multi-factor authentication because the vendor's remote support tool does not support it.";
+  const findings = [
+    { control_id: "6.5", status: "met", evidence_quote: A, changes: [] },
+    // Named in the contradiction, but its evidence is a different sentence (the live-run case).
+    { control_id: "6.3", status: "met", evidence_quote: "MFA is required for every internet-facing service we use, including Microsoft 365 email.", changes: [] },
+    { control_id: "6.2", status: "met", evidence_quote: "Accounts are disabled on the last working day by the Office Manager.", changes: [] },
+  ];
   const n = applyContradictions(findings, [
-    { control_ids: ["6.2"], severity: "high", explanation: "x", doc_a: "a", doc_b: "b" },
-    { control_ids: ["6.3"], severity: "low", explanation: "y", doc_a: "a", doc_b: "b" },
+    { control_ids: ["6.5", "6.3"], severity: "high", explanation: "x", doc_a: "a.md", quote_a: `**${A.toUpperCase()}**`, doc_b: "b.md", quote_b: B },
+    { control_ids: ["6.2"], severity: "low", explanation: "y", doc_a: "a.md", quote_a: findings[2].evidence_quote, doc_b: "b.md", quote_b: B },
   ]);
   assert.equal(n, 1);
-  assert.equal(findings[0].status, "partial");
-  assert.equal(findings[1].status, "met");
+  assert.equal(findings[0].status, "partial", "6.5: its evidence is quote_a (case/markdown-insensitive)");
+  assert.equal(findings[1].status, "met", "6.3: named, but its evidence isn't contradicted");
+  assert.equal(findings[2].status, "met", "low severity never downgrades");
 });
 
 test("runSwarm: citation check, verifier downgrade-only, no rationale to the verifier, failed assessor", async () => {
@@ -78,4 +86,29 @@ test("runSwarm: citation check, verifier downgrade-only, no rationale to the ver
   assert.ok(!JSON.stringify(verify[0].body).includes("secret reasoning"));
   assert.ok(res.summary.cost_usd > 0);
   assert.equal(res.summary.calls, calls.length);
+});
+
+test("attributeMisses names the step where each swarm miss went wrong", async () => {
+  const { attributeMisses } = await import("../web/src/analysis.js");
+  const swarm = {
+    findings: [
+      // Assessor right, a later check changed it -> blamed on that step.
+      { control_id: "6.3", assessor_status: "met", status: "partial", changes: [{ step: "contradiction", from: "met", to: "partial", reason: "r" }] },
+      // Assessor already wrong -> blamed on the assessor.
+      { control_id: "17.2", assessor_status: "partial", status: "partial", changes: [] },
+      // Matches an also-accepted status -> not a miss.
+      { control_id: "5.3", assessor_status: "missing", status: "missing", changes: [] },
+      { control_id: "1.1", assessor_status: "met", status: "met", changes: [] },
+    ],
+    score: {
+      per_control: [
+        { control_id: "6.3", expected: "met", match: false },
+        { control_id: "17.2", expected: "met", match: false },
+        { control_id: "5.3", expected: "partial", also_accept: ["missing"], match: true },
+        { control_id: "1.1", expected: "met", match: true },
+      ],
+    },
+  };
+  const m = attributeMisses(swarm);
+  assert.deepEqual(m.map((x) => [x.control_id, x.stage]), [["6.3", "contradiction"], ["17.2", "assessor"]]);
 });

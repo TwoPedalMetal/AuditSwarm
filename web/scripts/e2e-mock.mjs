@@ -163,10 +163,15 @@ async function handleApi(route) {
       );
       return ok(ndjson("verify", "evidence-verifier", "opus", { verdicts }));
     }
-    case "consistency":
+    case "consistency": {
+      const all = DOMAINS.flatMap((d) => assessFindings(d, docs));
+      const q62 = { doc: all.find((f) => f.control_id === "6.2").source_doc, quote: all.find((f) => f.control_id === "6.2").evidence_quote };
       return ok(ndjson("consistency", "consistency-checker", "sonnet", {
-        contradictions: [{ control_ids: ["6.2"], doc_a: docs[0]?.name || "a.md", quote_a: "Access is removed on the last day.", doc_b: docs[1]?.name || "b.md", quote_b: "Access is removed within 30 days.", explanation: "Two documents give different offboarding deadlines.", severity: "high" }],
+        // 6.2's own evidence is quote_a, so the rule downgrades it; 6.3 is also named but its
+        // evidence is a different sentence, so it must stay as the assessor/verifier left it.
+        contradictions: [{ control_ids: ["6.2", "6.3"], doc_a: q62.doc, quote_a: q62.quote, doc_b: docs[1]?.name || "b.md", quote_b: "Access is removed within 30 days.", explanation: "Two documents give different offboarding deadlines.", severity: "high" }],
       }));
+    }
     case "plan":
       return ok(ndjson("plan", "gap-planner", "sonnet", {
         fixes: [
