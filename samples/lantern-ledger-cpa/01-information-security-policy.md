@@ -83,7 +83,7 @@ The hiring manager submits a new-starter form to the Operations Director at leas
 
 ### 7.2 Role changes
 
-When someone moves to a different team or role, the Operations Director tells Kettlerock, and access that belonged only to the old role is removed within five business days.
+When someone moves to a different team or role, the Operations Director tells Kettlerock which accounts and shared folders the person no longer uses, and Kettlerock removes that access within five business days.
 
 ### 7.3 Leavers
 

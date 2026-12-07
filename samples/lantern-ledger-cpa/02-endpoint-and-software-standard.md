@@ -31,9 +31,9 @@ The firm has no desktop workstations. Personal devices are covered by the Remote
 
 ## 2. Device register
 
-Kettlerock maintains the Device Register in its RMM platform, recording for every laptop, iPhone, server, printer and network device its asset tag, assigned user, serial number, model, operating system, purchase date and location.
+Kettlerock maintains the Device Register in its RMM platform, recording for every laptop, iPhone, server, printer and network device its asset tag, assigned user, serial number, model, operating system, purchase date and location, and the Operations Director reviews it with Kettlerock every quarter.
 
-The Operations Director reviews the Device Register with Kettlerock every quarter and confirms that every device on it is accounted for and every device found on the network is on it. Kettlerock adds a device to the register before it is issued and marks it as retired when it is disposed of under the Data Handling and Client Portal Policy. Unknown devices found on the staff network are disconnected and investigated.
+At each quarterly review the Operations Director confirms that every device on it is accounted for and every device found on the network is on it. Kettlerock adds a device to the register before it is issued and marks it as retired when it is disposed of under the Data Handling and Client Portal Policy. Unknown devices found on the staff network are disconnected and investigated.
 
 ## 3. Device setup and encryption
 
@@ -65,9 +65,9 @@ During tax season (January 15 through April 30), Kettlerock does not apply appli
 
 ## 7. Malware protection
 
-Bastion EDR must be installed and running on every firm laptop and on the application server, and Bastion Mobile must be installed on every firm iPhone through Intune.
+Bastion EDR must be installed and running on every firm laptop and on the application server, and Bastion Mobile on every firm iPhone, with detection updates installed automatically.
 
-Kettlerock manages both from the Bastion console. Detection updates install automatically, and Kettlerock investigates any device that has not checked in to the console for 72 hours. Staff must not disable, pause or uninstall Bastion. Alerts rated high are sent to Kettlerock's service desk around the clock and to the Operations Director by email.
+Kettlerock manages both from the Bastion console, deploys Bastion Mobile through Intune, and investigates any device that has not checked in to the console for 72 hours. Staff must not disable, pause or uninstall Bastion. Alerts rated high are sent to Kettlerock's service desk around the clock and to the Operations Director by email.
 
 ## 8. Browsers and email
 
@@ -85,7 +85,11 @@ Our software estate is governed through a forward-looking lifecycle approach tha
 
 A lost or stolen laptop or phone must be reported to the Operations Director at once, following the Incident Response Plan. Kettlerock locks or wipes the device remotely and records the outcome in the Device Register.
 
-## 11. Exceptions
+## 11. Issuing and returning devices
+
+Staff sign a device receipt when a laptop or iPhone is issued and when it is returned. Devices returned by leavers are checked by Kettlerock, wiped and re-imaged before reissue, or retired and disposed of if they are more than five years old. Staff must not hand a firm device to a colleague directly; all transfers go through Kettlerock so that the Device Register stays accurate.
+
+## 12. Exceptions
 
 Exceptions follow section 10 of the Information Security Policy.
 
