@@ -117,3 +117,44 @@ export async function streamStage(path, body, { onProgress, signal } = {}) {
   if (!result) throw new ApiError("The answer was cut off before it finished (the server likely hit its time limit).", { code: "timeout" });
   return result;
 }
+
+// ---------- background jobs (the single-call baseline) ----------
+// Starts a Netlify background function (it answers 202 at once) and polls its status until the
+// result is stored. The browser picks the job id: 128 random bits, so it can't be guessed.
+const sleepFor = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      reject(Object.assign(new Error("Stopped."), { name: "AbortError" }));
+    }, { once: true });
+  });
+
+export async function runBackgroundJob(startPath, statusPath, body, { signal, onProgress, onNote, pollMs = 3000, startTimeoutMs = 90_000, maxMs = 15 * 60_000 } = {}) {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  const job = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  await post(startPath, { ...body, job }, { signal });
+  const t0 = Date.now();
+  let pollFailures = 0;
+  for (;;) {
+    await sleepFor(pollMs, signal);
+    let rec;
+    try {
+      rec = await postJson(statusPath, { job }, { signal });
+      pollFailures = 0;
+    } catch (err) {
+      // A missed poll doesn't stop the job; give up only after several in a row.
+      if (err?.name === "AbortError" || err?.status === 401 || ++pollFailures >= 5) throw err;
+      continue;
+    }
+    if (rec.state === "done") return rec.result;
+    if (rec.state === "error") throw new ApiError(rec.error?.message || "The background job failed.", { status: rec.error?.status || 500 });
+    if (rec.state === "pending" && Date.now() - t0 > startTimeoutMs) {
+      throw new ApiError("The baseline job didn't start. Check the password and try again.", { code: "timeout" });
+    }
+    if (rec.state === "running") onProgress?.(Number(rec.output_tokens) || 0);
+    onNote?.(rec.state === "waiting" ? String(rec.note || "Waiting to retry…") : "");
+    if (Date.now() - t0 > maxMs) throw new ApiError("The baseline job took longer than 15 minutes.", { code: "timeout" });
+  }
+}

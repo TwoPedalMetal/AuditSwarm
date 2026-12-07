@@ -68,6 +68,8 @@ before(async () => {
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
   process.env.ANTHROPIC_API_KEY = "sk-test-not-a-real-key";
   process.env.APP_PASSWORD = PASSWORD;
+  // The baseline defaults to standard speed; these tests opt into fast mode to cover its fallback.
+  process.env.BASELINE_SPEED = "fast";
 });
 after(() => server?.close());
 
@@ -265,6 +267,19 @@ test("baseline: fast mode falls back to standard speed on a 400, fills all 32 co
   assert.equal(last.data.findings.filter((f) => f.server_filled).length, 31);
 });
 
+test("baseline: a fast-mode 429 (its own small rate limit) also falls back to standard speed", async (t) => {
+  if (!generated()) return t.skip("generated files missing");
+  const baseline = await fn("baseline");
+  queue.push({ status: 429, type: "rate_limit_error", message: "fast mode rate limit" });
+  queue.push({ model: "claude-opus-5-5", text: JSON.stringify({ findings: [], contradictions: [] }) });
+  const n = requests.length;
+  const { last } = await ndjson(await baseline(post({ documents: docs })));
+  assert.equal(last.type, "result");
+  assert.equal(last.fast, false);
+  assert.equal(requests[n].body.speed, "fast");
+  assert.ok(!("speed" in requests[n + 1].body));
+});
+
 test("baseline result keeps only the answer after a fallback boundary", async (t) => {
   if (!generated()) return t.skip("generated files missing");
   const baseline = await fn("baseline");
@@ -283,7 +298,7 @@ test("upstream errors become NDJSON error events with retry hints", async (t) =>
   const scope = await fn("scope");
   queue.push({ status: 429, type: "rate_limit_error", headers: { "retry-after": "3" } });
   let { last } = await ndjson(await scope(post({ documents: docs })));
-  assert.deepEqual(last, { type: "error", message: "Rate limited by the Anthropic API.", status: 429, retryable: true, retry_after: 3 });
+  assert.deepEqual(last, { type: "error", message: "Rate limited by the Anthropic API: mock error", status: 429, retryable: true, retry_after: 3 }); // keeps the API's detail (which limit was hit)
 
   queue.push({ status: 529, type: "overloaded_error" });
   ({ last } = await ndjson(await scope(post({ documents: docs }))));

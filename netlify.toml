@@ -2,7 +2,7 @@
 # Required environment variables (Site configuration > Environment variables, mark as secret):
 #   ANTHROPIC_API_KEY  - used only inside Netlify Functions, never sent to the browser
 #   APP_PASSWORD       - shared password for the app; functions refuse to run without it
-# Optional: MODEL_OPUS, MODEL_SONNET, EFFORT_OPUS, EFFORT_SONNET, EFFORT_BASELINE, BASELINE_SPEED (see README).
+# Optional: MODEL_OPUS, MODEL_SONNET, EFFORT_OPUS, EFFORT_SONNET, EFFORT_PLAN, EFFORT_BASELINE, BASELINE_SPEED, FUNCTION_DEADLINE_MS (see README).
 
 [build]
   base = "web"                  # run the build inside web/ (the rest of the repo is still available)

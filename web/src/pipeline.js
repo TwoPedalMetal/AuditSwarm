@@ -8,7 +8,7 @@
 //   judges the evidence, not the argument.
 // - Model output is treated as untrusted data: statuses are coerced to the known enum and every
 //   string is coerced to a string before the UI renders it (as text).
-import { streamStage, postJson, ApiError } from "./api.js";
+import { streamStage, postJson, ApiError, runBackgroundJob } from "./api.js";
 import { createPool, withRetry, abortError } from "./pool.js";
 import { applyCitationCheck } from "../shared/citations.mjs";
 import { estimateCost } from "../shared/pricing.mjs";
@@ -46,7 +46,8 @@ function createTracker(kind, onEvent) {
 
 // Runs one agent call through the shared pool with retries, recording everything the run
 // summary needs. Returns result.data.
-async function callAgent(tracker, key, { stage, path, body, agent, domain = "", signal, pool = sharedPool }) {
+// runner(path, body, opts) defaults to streamStage; the baseline passes a background-job runner.
+async function callAgent(tracker, key, { stage, path, body, agent, domain = "", signal, pool = sharedPool, runner = streamStage }) {
   const rec = {
     key, stage, domain,
     agent: agent?.name || stage,
@@ -66,11 +67,15 @@ async function callAgent(tracker, key, { stage, path, body, agent, domain = "", 
           rec.status = "running";
           rec.output_tokens = 0;
           tracker.emit("call", { key });
-          return streamStage(path, body, {
+          return runner(path, body, {
             signal,
             onProgress: (n) => {
               rec.output_tokens = n;
               tracker.emit("progress", { key });
+            },
+            onNote: (note) => {
+              rec.error = str(note, 300);
+              tracker.emit("call", { key });
             },
           });
         }, signal),
@@ -510,8 +515,11 @@ export async function runBaseline(documents, { team, onEvent, signal, sample = n
     state.phase = "baseline";
     emit("phase");
     const data = await callAgent(tracker, "baseline", {
-      stage: "baseline", path: "/api/baseline", body: { documents }, signal,
+      stage: "baseline", path: "/api/baseline-job", body: { documents }, signal,
       agent: { name: "baseline", persona: "Baseline", title: "Single Opus call", model: "opus" },
+      // One call writing all 32 findings doesn't fit a normal function's ~30 s limit, so it runs
+      // as a Netlify background job (up to 15 min) and the browser polls for the result.
+      runner: (path, body, opts) => runBackgroundJob(path, "/api/baseline-status", body, opts),
     });
     const raw = normalizeFindings(data.findings, controls);
     const contradictions = normalizeContradictions(data.contradictions);
