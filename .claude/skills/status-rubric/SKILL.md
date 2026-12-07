@@ -37,5 +37,6 @@ After the assessor, statuses only move **down** this order (citation check, veri
 - **Specific** means a reviewer could test it: a number, a named tool or role, a schedule, a named scope. "Should" or "where possible" softens a requirement; it usually makes it `partial`.
 - **Future tense** ("we will roll out MFA next year") is not current practice: `not_evidenced` unless a current specific rule also exists.
 - **Currency:** compare a document's "next review", "review by" or "last reviewed + stated cycle" against the run date in your brief. Past due → that document alone can support at most `partial`.
+- **Draft, unapproved or superseded documents:** a document marked draft, not approved, proposed, or superseded/replaced by another document is **not policy**. Ignore its text entirely, as if it weren't provided: it can't support any status, and it doesn't contradict anything. If only such a document addresses a safeguard, the status is `missing`.
 - **Contradiction:** one document says X, another provided document says not-X or carves out an exception → at most `partial`.
 - When torn between two statuses, choose the weaker one and set `confidence` to `low` or `medium`.

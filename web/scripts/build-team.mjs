@@ -183,6 +183,9 @@ const baseline = {
 const KNOWN_SAMPLES = {
   "coquina-bay-dental": "Coquina Bay Dental (fictional)",
   "injection-test": "Injection Test (fictional copy with a prompt-injection document)",
+  "lantern-ledger-cpa": "Lantern Ledger CPA (fictional; long documents)",
+  "brightwave-creative": "Brightwave Creative (fictional; informal, many gaps)",
+  "saltmarsh-property-group": "Saltmarsh Property Group (fictional; 12 documents, drafts and versions)",
 };
 const sampleIds = exists("samples")
   ? fs
