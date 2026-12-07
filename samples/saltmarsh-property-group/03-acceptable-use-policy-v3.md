@@ -74,6 +74,20 @@
 
 7.3 Paper records taken out of the office must be kept with the member of staff and returned to the office the same day.
 
+## 7A. Printing and clear desk
+
+7A.1 Documents containing tenant or landlord information must be collected from the printer straight away. Staff must use the "secure print" option on the multifunction printers, which holds the document until the member of staff enters their PIN at the printer.
+
+7A.2 At the end of each day, staff must clear their desks of paper containing tenant, landlord or financial information and lock it in their pedestal or the team cabinet.
+
+7A.3 Whiteboards in meeting rooms must be wiped after meetings in which tenants or landlords were discussed.
+
+## 7B. Telephones
+
+7B.1 Staff must not give out a tenant's address, phone number, rent position or any other information over the phone until they have confirmed the caller's identity against the record in the property management system.
+
+7B.2 Callers who say they are from the Group's IT provider and ask for a password or for remote access must be refused, and the call reported to the Operations Director.
+
 ## 8. Monitoring
 
 8.1 The Group, through Ridgeline, may monitor the use of Group email, internet access and devices to protect its systems and information and to check compliance with this policy. Monitoring is carried out in line with the Group's privacy notice for staff.
@@ -95,6 +109,14 @@
 | Phone to confirm bank-detail changes | Trust bank details sent by email |
 | Report lost devices straight away | Install software or plug in USB sticks |
 | Report suspicious emails | Click links in unexpected emails |
+
+## Appendix B — Staff acknowledgement
+
+I confirm that I have read and understood the Saltmarsh Property Group Acceptable Use Policy (version 3), and that I will follow it when using Group equipment, accounts and information.
+
+| Name | Office | Signature | Date |
+|---|---|---|---|
+| | | | |
 
 ## Version history
 

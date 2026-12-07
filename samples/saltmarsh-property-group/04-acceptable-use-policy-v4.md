@@ -102,6 +102,16 @@
 
 9.2 Office door fobs are personal and must not be lent to anyone, including other staff. Lost fobs must be reported to the Office Manager the same day so they can be cancelled.
 
+## 9A. Printing, clear desk and telephones
+
+9A.1 Documents containing tenant, landlord or financial information must be sent to the multifunction printers using the secure print option and released only by the member of staff entering their PIN at the printer.
+
+9A.2 At the end of each working day, staff clear their desks of all paper marked Restricted or Internal under the Data Classification and Handling Policy and lock it in their pedestal or the team cabinet.
+
+9A.3 Staff must not give out a tenant's address, phone number, rent position or any other tenancy information over the phone until they have confirmed the caller's identity against the record in LeaseHarbor.
+
+9A.4 Callers who say they are from Ridgeline, the internet provider or a software supplier and ask for a password, an MFA code or remote access must be refused. Genuine Ridgeline engineers never ask for passwords or MFA codes.
+
 ## 10. Monitoring
 
 10.1 The Group, through Ridgeline, may monitor the use of Group email, internet access and devices to protect its systems and information and to check compliance with this policy. Monitoring is carried out in line with the Group's privacy notice for staff, and personal content is only examined where there is a specific concern approved by the Operations Director.

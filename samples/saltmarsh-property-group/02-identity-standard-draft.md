@@ -84,12 +84,33 @@
 
 9.2 Ridgeline will keep Microsoft 365 sign-in logs for at least 90 days.
 
+## 9A. Service accounts and break-glass accounts
+
+9A.1 Each service account will have a named owner, recorded in the account register kept by Ridgeline, who confirms each year that the account is still needed.
+
+9A.2 Service account passwords will be at least 30 random characters, generated and stored in VaultKey, and changed whenever a person who knew the password leaves.
+
+9A.3 Service accounts will be blocked from interactive sign-in through Microsoft 365 conditional access.
+
+9A.4 The passwords of the two break-glass accounts will be split into two halves, sealed in separate envelopes and held in the safes at the head office and the Eastmere branch.
+
+9A.5 Any sign-in to a break-glass account will raise an immediate alert to the Operations Director and Ridgeline, and the password will be changed and resealed after each use.
+
+## 9B. Account register
+
+9B.1 Ridgeline will maintain an account register listing every account on every Group system, with its type, owner, creation date, last sign-in date and status.
+
+9B.2 The account register will be reconciled against the HR record of current staff every month by the Office Manager.
+
 ## 10. Consultation notes (to be removed before approval)
 
 - Branch Operations Managers have asked whether the 30-day inactivity limit should be 45 days to allow for annual leave. Decision outstanding.
 - Finance has asked for Ledgerwise to be included in the monthly inactivity report; Ledgerwise does not currently export sign-in dates.
 - Brackwater Field Supervisor has asked whether FixTrack technician accounts are in scope of section 6, because technicians on seasonal contracts are not signed in during the winter.
 - Ridgeline has quoted for the automated inactivity report as a new line on the managed services agreement. Not yet approved.
+
+- Ridgeline has noted that the break-glass envelope arrangement in section 9A.4 depends on safes that the Fenwick branch does not have; the head office and Eastmere safes are proposed instead.
+- Head of Lettings has asked how long it will take to re-enable an account disabled under section 6.1 for a negotiator returning from leave; Ridgeline proposes the same working day.
 
 ## 11. Approval
 
