@@ -87,7 +87,9 @@ retried the same way. Timeouts are not retried. Concurrency cap: 4 calls in flig
 | `/api/consistency` | `{ documents, findings: Claim[] }` | `{ contradictions: Contradiction[] }` |
 | `/api/plan` | `{ findings: Finding[] (post-verify statuses), contradictions: [] }` (runs in parallel with consistency, so contradictions are empty; the report reconciles) | `{ fixes: Fix[] }` |
 | `/api/report` | `{ company, fictional, findings, contradictions, fixes, stats }` | `{ executive_summary, report_markdown }` |
-| `/api/baseline` | `{ documents }` | `{ findings: Finding[] (all 32 controls), contradictions: Contradiction[] }` |
+| `/api/baseline-job` | `{ job, documents }` (job: 32 hex chars from the browser) | background function: `202` at once, no body. Runs the baseline (with retries on 429/529, up to ~13 min) and stores the `result` event under the job id |
+| `/api/baseline-status` | `{ job }` | plain JSON: `{ state: "pending" \| "running" \| "waiting" \| "done" \| "error", output_tokens?, note?, result?, error? }`; a finished job is deleted once read |
+| `/api/baseline` | `{ documents }` (synchronous version, kept for small inputs and tests) | `{ findings: Finding[] (all 32 controls), contradictions: Contradiction[] }` |
 | `/api/score` | `{ sample_id, findings: [{control_id, status, evidence_quote, source_doc}], contradictions }` | plain JSON (no model call): `{ agreement: { matched, total, pct }, per_control: [{ control_id, expected, got, match }], flaws: [{ id, type, description, detected }] }` |
 
 ## Saved runs (`/api/runs/*`, Netlify Blobs, no model calls)

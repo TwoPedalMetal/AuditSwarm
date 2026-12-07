@@ -151,8 +151,10 @@ API routes and the production CSP.
    started after they are set.
 4. Optional overrides:
    - Models: `MODEL_OPUS` / `MODEL_SONNET` (default `claude-opus-5-5` / `claude-sonnet-5-5`).
-   - Effort: `EFFORT_OPUS` (default `medium`), `EFFORT_SONNET` (`low`), `EFFORT_BASELINE` (`low`).
-   - Baseline speed: `BASELINE_SPEED` (`fast` or `standard`).
+   - Effort: `EFFORT_OPUS` (default `medium`), `EFFORT_SONNET` (`low`), `EFFORT_PLAN` (`low`),
+     `EFFORT_BASELINE` (defaults to `EFFORT_OPUS`).
+   - Baseline speed: `BASELINE_SPEED` (`standard` by default; `fast` bills 2× and has its own,
+     smaller rate limit).
    - `DISABLE_FALLBACKS=1` turns off server-side refusal fallbacks.
 5. Disable the Netlify Drawer (Project configuration → Developer settings → Collaboration tools),
    because the strict CSP blocks it. Decide whether to make the project public.
@@ -167,7 +169,7 @@ Measured prompt sizes: shared block ~4.4k tokens, each agent ~1.2–2.2k, the Co
 | Run | Calls | Rough cost |
 |---|---|---|
 | Swarm on the sample company | ~19 (1 scope, 8 assess, ≤8 verify, consistency, plan, report) | about $1.00–1.50, most of it the 8 Opus verifier calls |
-| Baseline (one Opus call, fast mode) | 1 | about $0.30–0.40 (fast mode bills 2× standard) |
+| Baseline (one Opus call, background job) | 1 | about $0.20–0.30 at standard speed |
 
 Prompt caching lowers repeat costs. Every run shows its actual tokens per stage and estimated
 cost in the run summary. Prices are in `web/shared/pricing.mjs`; check
@@ -193,10 +195,11 @@ the [pricing page](https://platform.claude.com/docs/en/about-claude/pricing).
   logs, screenshots, or interviews). Results are a draft for a human reviewer.
 - **The function time limit shapes the design.** Netlify documents 60 s, but a diagnostic
   function on this account was cut off at 29 s, so every call is sized for ~30 s with a 25 s
-  deadline (`FUNCTION_DEADLINE_MS`). The baseline runs at low effort with fast
-  mode by default so its single call can finish; that is a fairness caveat, adjustable with
-  `EFFORT_BASELINE` and `BASELINE_SPEED`. Very large inputs may still time out. Input is capped at
-  12 documents, 40k characters each, 150k in total.
+  deadline (`FUNCTION_DEADLINE_MS`). The single-call baseline can't fit that, so it runs as a
+  Netlify **background function** (up to 15 minutes): the browser starts the job and polls
+  `/api/baseline-status`. That lets it use the same Opus effort as the swarm at standard speed,
+  and it waits out rate limits (429) on the server instead of failing. Input is capped at 12
+  documents, 40k characters each, 150k in total.
 - **The verifier only downgrades.** A control an assessor wrongly marks `missing` is not
   re-checked.
 - **The gap planner runs in parallel with the consistency checker**, so it plans from

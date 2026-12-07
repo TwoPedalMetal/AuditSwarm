@@ -179,10 +179,26 @@ async function handleApi(route) {
         executive_summary: "## Overview\n\nThe practice has **solid basics** but gaps in admin MFA.\n\n- Fix admin MFA first\n- Review contacts\n\n<script>alert('xss')</script><img src=x onerror=alert(1)> [click](javascript:alert(2))",
         report_markdown: "# Full report\n\n| Control | Note |\n|---|---|\n| 6.5 | Needs MFA |\n",
       }));
-    case "baseline": {
+    case "baseline-job": {
+      // Background function: answers 202 at once; the result appears on later status polls.
+      if (!/^[0-9a-f]{32}$/.test(body.job || "")) return json(400, { error: "bad job id" });
       const findings = DOMAINS.flatMap((d) => assessFindings(d, docs)).map((f) => (f.control_id === "11.4" || f.control_id === "6.2" ? f : f.control_id === "3.1" ? { ...f, status: "met", evidence_quote: "Data is classified into three tiers and reviewed every quarter by the owner.", source_doc: docs[0].name } : f));
-      await sleep(800);
-      return ok(ndjson("baseline", "baseline", "opus", { findings, contradictions: [] }, { effort: "high" }));
+      const lines = ndjson("baseline", "baseline", "opus", { findings, contradictions: [] }, { effort: "medium" }).trim().split("\n");
+      state.jobs ||= {};
+      state.jobs[body.job] = { polls: 0, result: JSON.parse(lines[lines.length - 1]) };
+      return route.fulfill({ status: 202, body: "" });
+    }
+    case "baseline-status": {
+      const j = state.jobs?.[body.job];
+      if (!j) return json(200, { state: "pending" });
+      j.polls++;
+      if (j.polls === 1) {
+        state.sawWaiting = true;
+        return json(200, { state: "waiting", note: "Rate limited by the Anthropic API. Retrying in 10 s." });
+      }
+      if (j.polls === 2) return json(200, { state: "running", output_tokens: 1234 });
+      delete state.jobs[body.job];
+      return json(200, { state: "done", result: j.result });
     }
     case "score": {
       state.scoreBodies.push(body);
@@ -381,7 +397,8 @@ async function main() {
     check("[desktop] compare shows agreement % for both", (cmpText.match(/Agreement with answer key\s*\n?\s*\d+\/32 \(\d+%\)/g) || []).length === 2);
     check("[desktop] compare shows baseline would-fail citations", /Citations that would fail the check\s*\n?\s*[1-9]/.test(cmpText));
     check("[desktop] compare shows planted flaws ✓/✗", (await page.locator(".mark-yes, .mark-no").count()) > 0 && /Two offboarding deadlines disagree/.test(cmpText));
-    check("[desktop] compare reports baseline effort", /high effort/.test(cmpText));
+    check("[desktop] compare reports baseline effort", /medium effort/.test(cmpText));
+    check("[desktop] baseline ran as a background job and showed the rate-limit wait note", state.sawWaiting === true);
     check("[desktop] swarm scored with final statuses, baseline with raw", state.scoreBodies.length === 2);
     await page.screenshot({ path: path.join(SHOTS, "07-compare.png"), fullPage: true });
 

@@ -44,8 +44,12 @@ const STAGE_EFFORT = {
 // The baseline does all 32 safeguards in one call (the biggest output of any stage), so it runs
 // at low effort and fast output speed by default to fit the time limit. Fast mode is Opus-only
 // and bills at a premium (see shared/pricing.mjs); BASELINE_SPEED=standard turns it off.
-const BASELINE_EFFORT = process.env.EFFORT_BASELINE || "low";
-const BASELINE_SPEED = process.env.BASELINE_SPEED || "fast";
+// Since the baseline moved to a background function (15-minute limit), it runs at the same
+// effort as the swarm's Opus calls and at standard speed by default, which keeps the comparison
+// fair. Fast mode has its own, much smaller rate limit on new accounts (the first live baseline
+// got 429 on every attempt), so it is opt-in: BASELINE_SPEED=fast.
+const BASELINE_EFFORT = process.env.EFFORT_BASELINE || process.env.EFFORT_OPUS || "medium";
+const BASELINE_SPEED = process.env.BASELINE_SPEED || "standard";
 
 // Server-side refusal fallbacks (beta) exist on Opus 5.5 and Sonnet 5.5, not Haiku. A policy
 // refusal is then re-run on Anthropic's recommended fallback model instead of failing the stage.
@@ -166,7 +170,7 @@ export function checkDocuments(documents) {
 export function errorInfo(err) {
   const out = (message, status, retryable, retry_after = null) => ({ message, status, retryable, retry_after });
   if (err instanceof Anthropic.APIUserAbortError) {
-    return out(`The model did not finish inside the ${Math.round(DEADLINE_MS / 1000)}-second function limit. Try fewer or shorter documents.`, 504, false);
+    return out("The model did not finish inside this function's time limit. Try fewer or shorter documents.", 504, false);
   }
   if (err instanceof Anthropic.APIConnectionTimeoutError) return out("The Anthropic API timed out.", 504, false);
   if (err instanceof Anthropic.APIConnectionError) return out("Could not reach the Anthropic API.", 502, true);
@@ -180,7 +184,8 @@ export function errorInfo(err) {
     if (status === 401) return out("The Anthropic API key was rejected. Check ANTHROPIC_API_KEY in Netlify.", 500, false);
     if (status === 403) return out("This API key isn't allowed to use that model.", 500, false);
     if (status === 404) return out("Model not found. Check the MODEL_* environment variables.", 500, false);
-    if (status === 429) return out("Rate limited by the Anthropic API.", 429, true, retry_after);
+    // Keep the API's own wording: it names the limit that was hit (requests, input or output tokens).
+    if (status === 429) return out(`Rate limited by the Anthropic API${detail ? `: ${detail}` : "."}`, 429, true, retry_after);
     if (status === 529) return out("The Anthropic API is overloaded.", 529, true, retry_after);
     if (status === 503) return out("The Anthropic API is temporarily unavailable.", 503, true, retry_after);
     if (status === 400) return out(`The API rejected the request${detail ? `: ${detail}` : "."}`, 400, false);
@@ -215,7 +220,9 @@ const usageOf = (u) => ({
 //   {"type":"result",stage,agent,model,tier,fast,usage,data}   or   {"type":"error",...}
 // task: the stage instructions (text). extra: optional extra user text (e.g. claims JSON).
 // normalize(data) post-processes the schema-checked answer before it is sent.
-export function runStage({ stage, agent, schema, task, documents = null, extra = "", normalize = (d) => d }) {
+// deadlineMs: our own time limit for this call. Synchronous functions keep the default (25 s);
+// the background baseline job passes a longer one.
+export function runStage({ stage, agent, schema, task, documents = null, extra = "", normalize = (d) => d, deadlineMs = DEADLINE_MS }) {
   const started = Date.now();
   const m = modelFor(agent, stage);
   const content = [];
@@ -243,7 +250,7 @@ export function runStage({ stage, agent, schema, task, documents = null, extra =
       };
       let chars = 0;
       const tick = setInterval(() => send({ type: "progress", output_tokens: Math.round(chars / 4) }), 1000);
-      const deadline = setTimeout(() => ac.abort(), Math.max(1_000, DEADLINE_MS - (Date.now() - started)));
+      const deadline = setTimeout(() => ac.abort(), Math.max(1_000, deadlineMs - (Date.now() - started)));
       let fast = m.fast;
       try {
         let final;
@@ -253,8 +260,8 @@ export function runStage({ stage, agent, schema, task, documents = null, extra =
             const api = getClient();
             const stream =
               SUPPORTS_FALLBACK.has(m.tier) && FALLBACKS_ON
-                ? api.beta.messages.stream({ ...params, betas: [FALLBACK_BETA], fallbacks: "default" }, { signal: ac.signal })
-                : api.messages.stream(params, { signal: ac.signal });
+                ? api.beta.messages.stream({ ...params, betas: [FALLBACK_BETA], fallbacks: "default" }, { signal: ac.signal, timeout: deadlineMs })
+                : api.messages.stream(params, { signal: ac.signal, timeout: deadlineMs });
             for await (const event of stream) {
               if (event.type === "content_block_delta") {
                 if (event.delta.type === "text_delta") chars += event.delta.text.length;
@@ -264,9 +271,10 @@ export function runStage({ stage, agent, schema, task, documents = null, extra =
             final = await stream.finalMessage();
             break;
           } catch (err) {
-            // Fast mode is newer than standard speed; if the API rejects it (400) before any
-            // output, retry once at standard speed in this same function and report fast:false.
-            if (fast && attempt === 0 && chars === 0 && err instanceof Anthropic.BadRequestError) {
+            // Fast mode is newer than standard speed and has its own, smaller rate limit. If the
+            // API rejects it (400) or rate-limits it (429) before any output, retry once at
+            // standard speed in this same call and report fast:false.
+            if (fast && attempt === 0 && chars === 0 && (err instanceof Anthropic.BadRequestError || err instanceof Anthropic.RateLimitError)) {
               fast = false;
               continue;
             }
