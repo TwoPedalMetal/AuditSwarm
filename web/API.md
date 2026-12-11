@@ -114,8 +114,9 @@ only a SHA-256 hash of each run's write token. Storage rules: `web/netlify/lib/r
 3. **Citation check** — code only (`applyCitationCheck`); failures become `not_evidenced`.
 4. **Verify** — `evidence-verifier`, one call per domain with `met`/`partial` claims, in parallel.
    Gets claims + source documents, never the assessor's rationale.
-5. **Consistency + plan** — in parallel. Code then applies contradictions: a `met` control in a
-   `high`/`medium` contradiction becomes `partial`.
+5. **Consistency + plan** — in parallel. Code then applies contradictions: a `met` control named in a
+   `high`/`medium` contradiction becomes `partial` only if its own evidence quote is one of the two
+   contradicting quotes (D-020).
 6. **Report** — `report-writer`. The scorecard table is built by code from final statuses, so no
    model can change a status in the report.
 

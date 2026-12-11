@@ -404,3 +404,12 @@ test("real sample documents pass the server's document checks", async (t) => {
   const r = checkDocuments(sampleDocs());
   assert.ok(r.documents, r.error && "sample documents rejected");
 });
+
+test("scoring honours also_accept for a control and its flaw", async () => {
+  const { scoreRun } = await import("../web/netlify/lib/scoring.mjs");
+  const key = { controls: { "5.3": { status: "partial", also_accept: ["missing"] }, "1.1": { status: "met" } }, planted_flaws: [{ id: "F3", control_ids: ["5.3"], detected_if: { status_in: ["partial", "missing"] } }] };
+  const s = scoreRun(key, [{ control_id: "5.3", status: "missing" }, { control_id: "1.1", status: "partial" }], []);
+  assert.equal(s.agreement.matched, 1);
+  assert.deepEqual(s.per_control.find((p) => p.control_id === "5.3").also_accept, ["missing"]);
+  assert.equal(s.flaws[0].detected, true);
+});

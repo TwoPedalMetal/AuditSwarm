@@ -9,7 +9,10 @@ export function scoreRun(sampleKey, findings, contradictions) {
 
   const per_control = Object.entries(sampleKey.controls).map(([control_id, c]) => {
     const g = got.get(control_id)?.status ?? null;
-    return { control_id, expected: c.status, got: g, match: g === c.status };
+    // also_accept: other statuses the rubric genuinely supports for this control (documented
+    // in the answer key's note and the decision log); used sparingly.
+    const accepted = [c.status, ...(Array.isArray(c.also_accept) ? c.also_accept : [])];
+    return { control_id, expected: c.status, also_accept: accepted.slice(1), got: g, match: accepted.includes(g) };
   });
   const matched = per_control.filter((p) => p.match).length;
   const total = per_control.length;

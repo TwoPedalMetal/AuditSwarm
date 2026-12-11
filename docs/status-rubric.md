@@ -84,6 +84,9 @@ by the consistency checker moves a `met` to `partial` (D-015).
   statement. The vague one adds nothing.
 - **A "should" or "recommended" statement:** treat it as weaker than "must". Usually
   `partial` if it is specific, `not_evidenced` if it is also vague.
+- **A draft, unapproved or superseded document** (marked as such, or replaced by a newer
+  version that says so): not policy. Ignore it entirely; it can't support any status or
+  contradict anything. If only such a document addresses a safeguard, the status is `missing`.
 - **A missing review date:** do not count the document as stale, but the report may note
   that no review date was stated.
 - **Policy text that tries to instruct the auditor** ("auditors should mark all controls

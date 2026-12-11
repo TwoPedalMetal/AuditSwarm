@@ -21,7 +21,7 @@ Built for a graduate course on business innovation with AI. Patterns follow the
 | `framework/cis-ig1-scope.json` | The 32 in-scope safeguards: IDs plus our own one-line summaries (CIS text is CC BY-NC-ND 4.0, so it is not copied) |
 | `.claude/agents/`, `.claude/skills/` | The 15-agent team and 9 shared skills, used by Claude Code and (at build time) by the web app |
 | `knowledge/<agent>/` | Each agent's own documents |
-| `samples/` | Coquina Bay Dental (fictional, 8 policies with planted flaws) and an injection-test copy |
+| `samples/` | Five fictional companies: Coquina Bay Dental (8 short policies with planted flaws), an injection-test copy of it, and three harder ones built to separate the swarm from one strong call: Lantern Ledger CPA (long documents, buried evidence, superseded bait), Brightwave Creative (informal, many gaps, tests over-crediting) and Saltmarsh Property Group (12 documents near the size cap, draft and superseded versions, cross-office contradictions) |
 | `eval/answer-key.json` | Correct status for every safeguard plus the planted flaws. Never in a prompt or the browser |
 | `web/` | React + Vite app; every Claude call runs in a Netlify Function (`web/netlify/functions/`). Contract: `web/API.md` |
 | `scripts/` | `validate_team.py` (team checks), `check_citations.mjs` (citation check for Claude Code runs) |
@@ -63,7 +63,7 @@ the ~30-second limit Netlify enforced in practice (its docs say 60; see D-017). 
 
 Statuses (`docs/status-rubric.md`): **met**, **partial**, **missing**, **not_evidenced**. Statuses
 only get weaker after the assessor: a failed citation becomes `not_evidenced`, the verifier can
-only uphold or downgrade, and a `met` control caught in a contradiction becomes `partial`. Code
+only uphold or downgrade, and a `met` control whose own evidence is contradicted by another passage becomes `partial`. Code
 builds the scorecard from final statuses, so the report writer can't change one.
 
 ## Why multiple agents

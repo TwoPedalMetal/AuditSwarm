@@ -157,7 +157,7 @@ draft gap report. The same agent and skill files also feed the web app:
 2. **Assess** — the 8 assessors in parallel, each seeing only its domain's documents.
 3. **Citation check** — code, not a model: `node scripts/check_citations.mjs <run-dir> <documents-dir>`. A quote that isn't verbatim in its document turns `met`/`partial` into `not_evidenced`.
 4. **Verify** — `evidence-verifier`, one call per domain in parallel, given only the claims and the documents (not the assessor's reasoning), so it judges independently.
-5. **Consistency + plan** — in parallel; a `met` control in a high/medium contradiction becomes `partial`.
+5. **Consistency + plan** — in parallel; a `met` control becomes `partial` when a high/medium contradiction undercuts its own evidence quote.
 6. **Report** — `report-writer` writes `gap-report.md` and `scorecard.md`.
 
 After wave 2, statuses only move down (`met` > `partial` > `not_evidenced` > `missing`).

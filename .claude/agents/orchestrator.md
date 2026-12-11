@@ -64,7 +64,7 @@ It writes `<run-dir>/checked-findings.json`; any `met`/`partial` finding whose q
 - `consistency-checker` with all document paths and all post-verification claims (no rationale).
 - `gap-planner` with every post-verification finding (statuses and rationale) and the company context.
 
-Save `<run-dir>/contradictions.json` and `<run-dir>/fixes.json`. Then **apply contradictions:** for each contradiction with severity `high` or `medium`, every listed control still `met` becomes `partial`. If that made any control non-met that no fix covers, run `gap-planner` once more for just those controls and append the fixes (re-rank).
+Save `<run-dir>/contradictions.json` and `<run-dir>/fixes.json`. Then **apply contradictions:** for each contradiction with severity `high` or `medium`, a listed control that is still `met` becomes `partial` **only if its own `evidence_quote` is one of the two contradicting quotes** (`quote_a` or `quote_b`, ignoring case, whitespace and Markdown; either may contain the other). A control that is merely named, but whose evidence is a different sentence, keeps its status. If that made any control non-met that no fix covers, run `gap-planner` once more for just those controls and append the fixes (re-rank).
 
 Write `<run-dir>/final-findings.json`:
 
